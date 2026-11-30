@@ -2,6 +2,10 @@
 
 What changed in each release, newest first.
 
+## v1.2.1 (2026-12-01)
+
+- **A new icon**, "Warp": on a night tile, a faint wireframe globe and a tunnel of cyan rings closing in on a bright core, with your route leaving amber (the detour) and diving straight in. It's in the app, the taskbar, Explorer, the website and the browser tab. Under 24 pixels the globe's fine lines are left out so it stays clear.
+
 ## v1.2.0 (2026-11-30)
 
 **Share my connection: a friend's PC can be your relay.** No server needed.

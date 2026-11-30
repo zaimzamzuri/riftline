@@ -39,14 +39,14 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Riftline")]
 [assembly: AssemblyDescription("Finds a faster path to your game server")]
 [assembly: AssemblyCopyright("MIT License")]
-[assembly: AssemblyVersion("1.2.0.0")]
-[assembly: AssemblyFileVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.2.1.0")]
+[assembly: AssemblyFileVersion("1.2.1.0")]
 
 namespace Riftline
 {
     static class Program
     {
-        public const string Version = "1.2.0";
+        public const string Version = "1.2.1";
         public const string Website = "https://github.com/zaimzamzuri/riftline";
 
         public static string Dir
@@ -4567,36 +4567,88 @@ namespace Riftline
     {
         static readonly int[] IcoSizes = { 16, 20, 24, 32, 40, 48, 64 };
 
-        // Riftline's mark: a deep indigo tile with a bright rift cut across it,
-        // from you (bottom left) to the game (top right).
+        // Riftline's mark, "Warp": on a night tile, a faint wireframe globe and
+        // a tunnel of cyan rings closing in on a bright core, with your route
+        // leaving amber (the detour) and diving straight in. Drawn on a 64-unit
+        // grid; under 24 pixels the globe's fine lines are left out.
         static Bitmap Render(int size)
         {
             var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
             using (var g = Graphics.FromImage(bmp))
             {
                 g.SmoothingMode = SmoothingMode.AntiAlias;
+                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
                 g.Clear(Color.Transparent);
-                g.ScaleTransform(size / 32f, size / 32f);
-                var ink = Color.FromArgb(14, 10, 31);
-                using (var body = Rounded(new RectangleF(1, 1, 30, 30), 7))
-                using (var bg = new LinearGradientBrush(new PointF(0, 0), new PointF(32, 32),
-                                                        Color.FromArgb(52, 26, 110), ink))
-                    g.FillPath(bg, body);
-                var rift = new[] { new PointF(8.5f, 23.5f), new PointF(14.2f, 14.6f), new PointF(17.8f, 17.4f), new PointF(23.5f, 8.5f) };
-                using (var glow = new LinearGradientBrush(new PointF(6, 26), new PointF(26, 6),
-                                                          Color.FromArgb(54, 226, 245), Color.FromArgb(181, 123, 255)))
-                using (var pen = new Pen(glow, 3.4f))
+                g.ScaleTransform(size / 64f, size / 64f);
+                var cyan = Color.FromArgb(47, 216, 234);
+                using (var tile = Rounded(new RectangleF(3, 3, 58, 58), 14))
                 {
-                    pen.StartCap = pen.EndCap = LineCap.Round;
-                    pen.LineJoin = LineJoin.Round;
-                    g.DrawLines(pen, rift);
-                }
-                g.FillEllipse(Brushes.White, 4.5f, 19.5f, 8, 8);
-                g.FillEllipse(Brushes.White, 19.5f, 4.5f, 8, 8);
-                using (var dot = new SolidBrush(ink))
-                {
-                    g.FillEllipse(dot, 6.8f, 21.8f, 3.4f, 3.4f);
-                    g.FillEllipse(dot, 21.8f, 6.8f, 3.4f, 3.4f);
+                    using (var night = new SolidBrush(Color.FromArgb(10, 17, 32))) g.FillPath(night, tile);
+                    var state = g.Save();
+                    g.SetClip(tile);
+                    if (size >= 24)
+                    {
+                        // the globe: outline, two meridians, the equator and four parallels
+                        using (var mesh = new Pen(Color.FromArgb(56, cyan), size >= 48 ? 1f : 1.4f))
+                        {
+                            g.DrawEllipse(mesh, 29 - 30, 36 - 30, 60, 60);
+                            g.DrawEllipse(mesh, 29 - 15, 36 - 30, 30, 60);
+                            g.DrawEllipse(mesh, 29 - 26, 36 - 30, 52, 60);
+                            g.DrawLine(mesh, 29, 6, 29, 66);
+                            g.DrawLine(mesh, -1, 36, 59, 36);
+                            g.DrawLine(mesh, 3, 21, 55, 21);
+                            g.DrawLine(mesh, 3, 51, 55, 51);
+                            g.DrawLine(mesh, 14, 10, 44, 10);
+                            g.DrawLine(mesh, 14, 62, 44, 62);
+                        }
+                    }
+                    else
+                    {
+                        using (var rim = new Pen(Color.FromArgb(70, cyan), 2f)) g.DrawEllipse(rim, 29 - 30, 36 - 30, 60, 60);
+                    }
+                    // the tunnel: rings closing in on the core, brighter as they go
+                    float small = size < 32 ? 1.35f : 1f; // thicker when tiny
+                    var rings = new[] {
+                        new { x = 32f, y = 33f, r = 22f, w = 2.0f, a = 0.30f },
+                        new { x = 35f, y = 29.5f, r = 15f, w = 1.8f, a = 0.45f },
+                        new { x = 37.6f, y = 26.6f, r = 9.5f, w = 1.6f, a = 0.65f },
+                        new { x = 39.6f, y = 24.5f, r = 5.4f, w = 1.4f, a = 0.85f } };
+                    foreach (var ring in rings)
+                        using (var pen = new Pen(Color.FromArgb((int)(Math.Min(1f, ring.a * (size < 32 ? 1.3f : 1f)) * 255), cyan), ring.w * small))
+                            g.DrawEllipse(pen, ring.x - ring.r, ring.y - ring.r, ring.r * 2, ring.r * 2);
+                    // the core's glow
+                    using (var core = new GraphicsPath())
+                    {
+                        core.AddEllipse(41 - 9, 23 - 9, 18, 18);
+                        using (var glow = new PathGradientBrush(core))
+                        {
+                            glow.CenterPoint = new PointF(41, 23);
+                            glow.InterpolationColors = new ColorBlend
+                            {
+                                Colors = new[] { Color.FromArgb(0, cyan), Color.FromArgb(200, 127, 239, 250), Color.White },
+                                Positions = new[] { 0f, 0.6f, 1f }
+                            };
+                            g.FillPath(glow, core);
+                        }
+                    }
+                    // the route: amber where it starts, cyan, then white as it dives in
+                    // (the gradient runs past both ends, so the round caps don't wrap)
+                    using (var line = new LinearGradientBrush(new PointF(6, 60), new PointF(44, 20), Color.White, Color.White))
+                    {
+                        line.WrapMode = WrapMode.TileFlipXY;
+                        line.InterpolationColors = new ColorBlend
+                        {
+                            Colors = new[] { Color.FromArgb(246, 166, 35), Color.FromArgb(246, 166, 35), cyan, Color.White, Color.White },
+                            Positions = new[] { 0f, 0.14f, 0.34f, 0.9f, 1f }
+                        };
+                        using (var pen = new Pen(line, size < 32 ? 4.4f : 3.6f))
+                        {
+                            pen.StartCap = pen.EndCap = LineCap.Round;
+                            g.DrawLine(pen, 9.5f, 56.5f, 41, 23);
+                        }
+                    }
+                    g.Restore(state);
+                    using (var edge = new Pen(Color.FromArgb(34, 48, 76), 1f)) g.DrawPath(edge, tile);
                 }
             }
             return bmp;
