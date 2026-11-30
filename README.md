@@ -74,6 +74,17 @@ Several clouds have a free tier that's plenty for a relay (it uses about 15 MB o
 2. Open the instance's subnet, then its **security list**, and add an ingress rule: source `0.0.0.0/0`, protocol **UDP**, destination port **29870**. (Every cloud has a firewall of its own like this: on AWS it's the security group, on Google Cloud a VPC firewall rule, on Azure the network security group.)
 3. Sign in to the server over SSH and run the one line above.
 
+### On a friend's PC
+
+No server? A friend who's closer to the game's servers (or on a better line) can be your relay, right from Riftline on their Windows PC:
+
+1. They open Riftline, click **Share my connection...**, and **Start sharing**. Riftline lets itself in through Windows Firewall (for itself and that one port only), asks their router to forward the port over UPnP, finds their public address and shows a code.
+2. They send you the code; you add it with **Add a relay...** like any relay.
+
+If their router doesn't do UPnP, the window says which UDP port to forward to which PC, by hand (Port Forwarding or Virtual Server in the router's settings). If their internet provider shares one public address between many homes (carrier-grade NAT), nobody can reach their PC from outside, and Riftline says so: then you share, or use a server. Sharing stops when they close Riftline, and the firewall rule and router forward go with it.
+
+On Mac or Linux, a friend can run [relay.py](relay/README.md) instead (Python 3, nothing to install).
+
 ### On Project OWN
 
 On a server with [Project OWN (Open Web Node)](https://github.com/zaimzamzuri/project-own), install **Riftline relay** from the Apps page: no settings, and the panel shows the code.
@@ -82,7 +93,8 @@ On a server with [Project OWN (Open Web Node)](https://github.com/zaimzamzuri/pr
 
 - **For your PC:** Riftline changes only the route of the game servers' address ranges, and only while it's on. It doesn't read or change the game, its files or its memory. Turning it off, or closing it, puts every route back.
 - **For your server:** the relay carries packets only for apps that send its key, to public addresses on ports from 1024 up, one game server per session, rate-limited, so it can't be used as an open proxy or to reach anything inside your server's network. It runs as its own user with no privileges. [What it will and won't carry](relay/README.md#what-it-will-and-wont-carry).
-- **For your relay code:** anyone with it can use your relay, so give it only to friends. `sudo riftline-relay new-key` cuts everyone off.
+- **For your relay code:** anyone with it can use your relay, so give it only to friends. `sudo riftline-relay new-key` cuts everyone off (on a friend's PC, **New code**).
+- **For a friend who shares:** the relay inside Riftline is the same one, with the same rules: only Riftline users with the code, only public game servers on ports from 1024 up, nothing on their home network, rate-limited, and only while Riftline is open.
 - **For your account:** Riftline works the way other ping tools do, on the network path alone. Each game's rules are its own, though, and no tool can promise what a game's anti-cheat decides.
 
 ## How it works
