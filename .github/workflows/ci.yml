@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    # Builds Riftline with the C# compiler that ships with Windows, runs its
+    # unit tests, packages a release, and installs and removes it the way the
+    # one-line installer does (GitHub's Windows machines run as administrator).
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        shell: cmd
+        run: call windows\build.bat
+      - name: Unit tests
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\tests.ps1 windows\Riftline.exe
+      - name: Package
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File install\package.ps1
+      - name: Install, update and remove it as the one-line installer does
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $dir = Join-Path $env:ProgramFiles 'Riftline'
+          $key = 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Riftline'
+          $lnk = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Riftline.lnk'
+          function Check($name, $ok) { if ($ok) { "PASS $name" } else { "FAIL $name"; $script:bad = 1 } }
+          $bad = 0
+          powershell -NoProfile -ExecutionPolicy Bypass -File install\windows.ps1 -From dist -NoLaunch
+          Check 'installs to Program Files' ((Test-Path "$dir\Riftline.exe") -and (Test-Path "$dir\wintun.dll"))
+          Check 'adds it to the Start menu' (Test-Path $lnk)
+          $reg = Get-ItemProperty $key
+          Check 'adds it to Settings > Apps, with its version' ($reg.DisplayName -eq 'Riftline' -and $reg.DisplayVersion -like '1.*' -and $reg.UninstallString -like '*uninstall.ps1*')
+          $acl = (Get-Acl $dir).Access | Where-Object { $_.IdentityReference -match 'Users$' -and $_.FileSystemRights -match 'Write|Modify|FullControl' }
+          Check 'only administrators can change it' (-not $acl)
+          # Through the permission prompt, as for someone who isn't administrator yet.
+          powershell -NoProfile -ExecutionPolicy Bypass -File install\windows.ps1 -From dist -NoLaunch -TestRelaunch
+          Check 'installs again (an update) through the permission step' ((Test-Path "$dir\Riftline.exe") -and $LASTEXITCODE -eq 0)
+          # A broken download is refused.
+          Copy-Item dist bad -Recurse
+          Add-Content bad\Riftline-windows.zip 'x'
+          powershell -NoProfile -ExecutionPolicy Bypass -File install\windows.ps1 -From bad -NoLaunch
+          Check 'refuses a download that does not match SHA256SUMS' ($LASTEXITCODE -ne 0)
+          # Remove it as Settings > Apps would.
+          $env:RIFTLINE_QUIET = '1'
+          cmd /c $reg.UninstallString
+          Start-Sleep -Seconds 2
+          Check 'Settings > Apps removes it all' (-not (Test-Path $dir) -and -not (Test-Path $key) -and -not (Test-Path $lnk))
+          exit $bad
+
+  relay:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Shell scripts
+        run: shellcheck -S warning install/relay.sh install/test-relay-install.sh
+      - name: The relay, with this machine's Python
+        run: python3 relay/test_relay.py
+      - name: The relay, with Python 3.7 (the oldest it supports)
+        run: docker run --rm --network host -v "$PWD/relay:/relay:ro" docker.io/library/python:3.7-slim python /relay/test_relay.py
+      - name: The one-line relay installer
+        run: sudo bash install/test-relay-install.sh

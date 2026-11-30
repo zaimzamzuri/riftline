@@ -1,0 +1,73 @@
+name: Release
+
+# Pushing a tag such as v1.0.0 builds Riftline, tests it, and publishes the
+# release: Riftline-windows.zip, relay.py, the installers and SHA256SUMS.
+# Then it runs both one-line installers from the website, for real.
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-2025
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: The tag matches the version in the source
+        shell: bash
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          grep -q "public const string Version = \"$v\";" windows/Riftline.cs || { echo "::error::windows/Riftline.cs isn't version $v"; exit 1; }
+          grep -q "^VERSION = \"$v\"" relay/relay.py || { echo "::error::relay/relay.py isn't version $v"; exit 1; }
+          grep -q "^## v$v " CHANGELOG.md || { echo "::error::CHANGELOG.md has no v$v section"; exit 1; }
+      - name: Build
+        shell: cmd
+        run: call windows\build.bat
+      - name: Unit tests
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File windows\tests.ps1 windows\Riftline.exe
+      - name: Package
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File install\package.ps1 -Version $env:GITHUB_REF_NAME.TrimStart('v')
+      - name: Publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=${GITHUB_REF_NAME#v}
+          awk -v h="## v$v " 'index($0, h) == 1 {on = 1; next} /^## / {on = 0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "Riftline $v" --notes-file notes.md
+
+  smoke-linux:
+    needs: release
+    runs-on: ubuntu-24.04
+    steps:
+      - name: The one-line relay installer, from the website
+        run: |
+          set -e
+          out=$(curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash)
+          echo "$out" | grep -v 'rift1:'
+          echo "$out" | grep -Eq 'rift1:[0-9.]+:29870:[A-Za-z0-9_-]{24}'
+          systemctl is-active riftline-relay
+          sudo riftline-relay uninstall
+          ! systemctl cat riftline-relay 2>/dev/null
+
+  smoke-windows:
+    needs: release
+    runs-on: windows-2025
+    steps:
+      - name: The one-line Windows installer, from the website
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $env:RIFTLINE_NO_LAUNCH = '1'
+          irm https://zaimzamzuri.github.io/riftline/win | iex
+          $exe = Join-Path $env:ProgramFiles 'Riftline\Riftline.exe'
+          if (-not (Test-Path $exe)) { throw 'not installed' }
+          "Installed: Riftline $((Get-Item $exe).VersionInfo.ProductVersion) (release $env:GITHUB_REF_NAME)"
+          $env:RIFTLINE_QUIET = '1'
+          cmd /c (Get-ItemProperty 'HKLM:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Riftline').UninstallString
+          Start-Sleep -Seconds 2
+          if (Test-Path $exe) { throw 'not removed' }
