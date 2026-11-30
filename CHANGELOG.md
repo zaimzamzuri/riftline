@@ -2,6 +2,14 @@
 
 What changed in each release, newest first.
 
+## v1.2.0 (2026-11-30)
+
+**Share my connection: a friend's PC can be your relay.** No server needed.
+- **Share my connection...** in Riftline for Windows runs the Riftline relay inside the app, speaking exactly what `relay.py` speaks, with the same rules: only clients with the key, only public game servers on ports from 1024 up, nothing on the home network, one game server per session and two paths at most, rate-limited, idle sessions closed after two minutes.
+- It adds a Windows Firewall rule for Riftline and that one UDP port (before listening, so Windows doesn't ask), asks the router to forward the port over UPnP (on every network adapter with a gateway, as WSL and Hyper-V add virtual ones), and finds the public address over STUN. If the router won't, it says which port to forward to which PC; if the provider uses carrier-grade NAT, it says friends can't reach this PC at all.
+- It shows the code to send (`rift1:ADDRESS:PORT:KEY`), with Copy and **New code** (which cuts off the old one), and who's playing through it. Closing Riftline stops sharing and removes the firewall rule and the router forward.
+- The unit tests start the built-in relay and speak to it as a friend's Riftline would: a wrong key, a home-network address and a port below 1024 are refused, and a real request to a public UDP server goes through it and back.
+
 ## v1.1.0 (2026-11-30)
 
 **Riftline.exe is one file.** Download it and run it: no zip, nothing to keep beside it.
