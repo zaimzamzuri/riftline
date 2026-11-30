@@ -26,7 +26,7 @@ USER_NAME=riftline-relay
 # For testing a build before it's released: a folder holding relay.py and SHA256SUMS.
 FROM=${RIFTLINE_FROM:-}
 
-if [ -t 1 ]; then C=$'\033[1;36m' G=$'\033[32m' Y=$'\033[33m' B=$'\033[1m' N=$'\033[0m'; else C= G= Y= B= N=; fi
+if [ -t 1 ]; then C=$'\033[1;36m' G=$'\033[32m' Y=$'\033[33m' B=$'\033[1m' N=$'\033[0m'; else C='' G='' Y='' B='' N=''; fi
 say()  { printf '%s==>%s %s\n' "$C" "$N" "$*"; }
 ok()   { printf '    %s✓%s %s\n' "$G" "$N" "$*"; }
 warn() { printf '    %s!%s %s\n' "$Y" "$N" "$*"; }
