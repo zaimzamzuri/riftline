@@ -3,8 +3,110 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Riftline · lower your ping, free</title>
+<title>Riftline: lower your ping for free, a game booster you own</title>
 <meta name="description" content="Lower ping, less lag: Riftline finds a faster route to your game server and sends only your game through it, using a relay you run. Free and open source, for Windows.">
+<link rel="canonical" href="https://zaimzamzuri.github.io/riftline/">
+<meta property="og:url" content="https://zaimzamzuri.github.io/riftline/">
+<meta property="og:site_name" content="Riftline">
+<meta property="og:image" content="https://zaimzamzuri.github.io/riftline/img/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Riftline: lower your ping. FREE">
+<meta name="twitter:description" content="Every route to your game server, timed live. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
+<meta name="twitter:image" content="https://zaimzamzuri.github.io/riftline/img/social.png">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Riftline",
+  "description": "Lowers ping in online games such as VALORANT by timing every route to the game server and sending only the game through the fastest, using a relay you run. Free and open source, for Windows.",
+  "url": "https://zaimzamzuri.github.io/riftline/",
+  "downloadUrl": "https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe",
+  "softwareVersion": "1.2.1",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Game ping booster",
+  "operatingSystem": "Windows 10, Windows 11",
+  "isAccessibleForFree": true,
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  },
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/zaimzamzuri/riftline",
+  "image": "https://zaimzamzuri.github.io/riftline/img/social.png",
+  "author": {
+    "@type": "Person",
+    "name": "zaimzamzuri",
+    "url": "https://github.com/zaimzamzuri"
+  }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Will it lower my ping?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "When your ISP's route to the game is the problem, often yes, and Riftline shows the numbers for every path so you can see it. When your normal path is already the shortest, nothing beats it, and Riftline tells you that instead of pretending."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Where should the relay be?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "As close to the game's servers as you can get: the same city is best. Find the region you play on and pick a server there."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Could it get my account banned?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Riftline only changes the network path, the way other ping tools do, and never touches the game, its files or its memory. Each game's rules are its own, though, and no tool can promise what an anti-cheat decides."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Windows says \"Windows protected your PC\".",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Riftline isn't code-signed yet, so SmartScreen doesn't recognise it: choose More info, then Run anyway. The source is public, and every release is built by GitHub Actions with a SHA-256 list that the PowerShell installer checks for you."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why does it need administrator rights?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Seeing which server your game talks to, and adding the small network adapter that carries its traffic, both need them."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which games work?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "VALORANT is built in. Other online games that use UDP can be added from Riftline's games list."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is it finished?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It's a beta. Every part is tested on every change; a full match across the internet still needs players. If you try it, an issue on GitHub with your game, region and ping before and after helps a lot."
+      }
+    }
+  ]
+}
+</script>
 <meta name="theme-color" content="#070b14">
 <meta property="og:title" content="Riftline · lower your ping, free">
 <meta property="og:description" content="Every route to your game server, timed. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
@@ -541,6 +643,8 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
 
 <footer>
   <div class="wrap">
+    <nav class="own-more" aria-label="More free tools by zaimzamzuri"><b>More free tools by zaimzamzuri</b><div><a href="https://zaimzamzuri.github.io/project-own/">Project OWN<span>A free server control panel (Open Web Node)</span></a><a href="https://zaimzamzuri.github.io/own-devkit/">OWN DevKit<span>A portable dev stack for Windows</span></a><a href="https://zaimzamzuri.github.io/oled-saver/">OLED Saver<span>Burn-in protection for just your OLED</span></a><a href="https://zaimzamzuri.github.io/dns-picker/">DNS Picker<span>The fastest DNS for your Windows PC</span></a><a href="https://zaimzamzuri.github.io/">All projects<span>Everything, in one place</span></a></div></nav>
+<style>:has(> .own-more){flex-wrap:wrap}.own-more{flex:1 0 100%;width:100%;margin:6px 0 18px;font-size:14px}.own-more b{display:block;margin-bottom:10px}.own-more div{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px}.own-more a{display:block;text-decoration:none;color:inherit;border:1px solid color-mix(in srgb,currentColor 18%,transparent);border-radius:12px;padding:10px 12px}.own-more a:hover{border-color:color-mix(in srgb,currentColor 40%,transparent)}.own-more span{display:block;opacity:.7;font-size:12.5px;margin-top:2px}</style>
     <a class="brand" href="#" style="margin:0"><img src="img/riftline.svg" alt="">Riftline</a>
     <div class="fl">
       <a href="https://github.com/zaimzamzuri/riftline/releases">Releases</a>
