@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Riftline · lower your ping</title>
+<title>Riftline · lower your ping, free</title>
 <meta name="description" content="Lower ping, less lag: Riftline finds a faster route to your game server and sends only your game through it, using a relay you run. Free and open source, for Windows.">
 <meta name="theme-color" content="#070b14">
-<meta property="og:title" content="Riftline · lower your ping">
+<meta property="og:title" content="Riftline · lower your ping, free">
 <meta property="og:description" content="Every route to your game server, timed. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
 <meta property="og:type" content="website">
 <link rel="icon" href="img/riftline.svg" type="image/svg+xml">
@@ -98,6 +98,7 @@ nav.top .btn { height: 40px; padding: 0 15px; font-size: 14.5px; border-radius: 
 h1 { margin: 0 0 30px; font-size: clamp(48px, 6vw, 88px); line-height: .9; font-weight: 820; letter-spacing: -.048em; }
 h1 .det { position: relative; display: inline-block; white-space: nowrap; color: var(--route-ink); }
 h1 .det svg { position: absolute; left: 0; right: 0; bottom: -.14em; width: 100%; height: .2em; overflow: visible; }
+h1 .free { display: inline-block; font-size: .5em; letter-spacing: .02em; line-height: 1; vertical-align: .32em; padding: .12em .26em .1em; border: .09em solid var(--route); border-radius: .16em; color: var(--route-ink); transform: rotate(-5deg); }
 h1 .det path { fill: none; stroke: var(--detour); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.6s .5s cubic-bezier(.6, 0, .2, 1) forwards; vector-effect: non-scaling-stroke; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .lede { margin: 0 0 32px; max-width: 31em; color: var(--ink-2); font-size: clamp(18px, 1.9vw, 21px); line-height: 1.55; }
@@ -348,8 +349,8 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
 <header class="hero">
   <div class="wrap hero-grid">
     <div>
-      <div class="status label"><b>v<span data-ver>1.2.0</span></b><span>Free</span><span>Open source</span><span>Windows 10 · 11</span></div>
-      <h1>Lower your <span class="det">ping.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 C 30 -6, 52 26, 80 10 S 128 -4, 150 12 S 196 22, 218 6 S 270 2, 298 12"/></svg></span></h1>
+      <div class="status label"><b>v<span data-ver>1.2.1</span></b><span>Free</span><span>Open source</span><span>Windows 10 · 11</span></div>
+      <h1>Lower your <span class="det">ping.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 C 30 -6, 52 26, 80 10 S 128 -4, 150 12 S 196 22, 218 6 S 270 2, 298 12"/></svg></span> <span class="free">FREE</span></h1>
       <p class="lede">Your ISP doesn't always send your game the fastest way to the server. <b>Riftline</b> tests every route, live, and puts only your game on the fastest one, through a relay you run. Less lag, fewer spikes, and the numbers to prove it.</p>
       <div class="ctas">
         <a class="btn solid" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · one file</small></span></a>
@@ -531,7 +532,7 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
     <h2>Less lag. <span>Free.</span></h2>
     <p>Free, open source and yours to run. No account, no subscription.</p>
     <div class="ctas">
-      <a class="btn solid" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · v<span data-ver>1.2.0</span></small></span></a>
+      <a class="btn solid" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · v<span data-ver>1.2.1</span></small></span></a>
       <a class="btn ghost" href="https://github.com/zaimzamzuri/riftline">Read the source</a>
     </div>
     <div class="cmd"><code><i>$</i> curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash</code><button class="copy" type="button" data-copy="curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash">Copy</button></div>
