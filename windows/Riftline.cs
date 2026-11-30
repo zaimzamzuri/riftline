@@ -3687,7 +3687,8 @@ namespace Riftline
     {
         static readonly int[] IcoSizes = { 16, 20, 24, 32, 40, 48, 64 };
 
-        // A green rounded square with a white winding path between two dots.
+        // Riftline's mark: a deep indigo tile with a bright rift cut across it,
+        // from you (bottom left) to the game (top right).
         static Bitmap Render(int size)
         {
             var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
@@ -3696,18 +3697,23 @@ namespace Riftline
                 g.SmoothingMode = SmoothingMode.AntiAlias;
                 g.Clear(Color.Transparent);
                 g.ScaleTransform(size / 32f, size / 32f);
+                var ink = Color.FromArgb(14, 10, 31);
                 using (var body = Rounded(new RectangleF(1, 1, 30, 30), 7))
                 using (var bg = new LinearGradientBrush(new PointF(0, 0), new PointF(32, 32),
-                                                        Color.FromArgb(38, 198, 140), Color.FromArgb(12, 120, 96)))
+                                                        Color.FromArgb(52, 26, 110), ink))
                     g.FillPath(bg, body);
-                using (var pen = new Pen(Color.White, 3.2f))
+                var rift = new[] { new PointF(8.5f, 23.5f), new PointF(14.2f, 14.6f), new PointF(17.8f, 17.4f), new PointF(23.5f, 8.5f) };
+                using (var glow = new LinearGradientBrush(new PointF(6, 26), new PointF(26, 6),
+                                                          Color.FromArgb(54, 226, 245), Color.FromArgb(181, 123, 255)))
+                using (var pen = new Pen(glow, 3.4f))
                 {
                     pen.StartCap = pen.EndCap = LineCap.Round;
-                    g.DrawBezier(pen, new PointF(8.5f, 23.5f), new PointF(8.5f, 12f), new PointF(23.5f, 20f), new PointF(23.5f, 8.5f));
+                    pen.LineJoin = LineJoin.Round;
+                    g.DrawLines(pen, rift);
                 }
                 g.FillEllipse(Brushes.White, 4.5f, 19.5f, 8, 8);
                 g.FillEllipse(Brushes.White, 19.5f, 4.5f, 8, 8);
-                using (var dot = new SolidBrush(Color.FromArgb(12, 120, 96)))
+                using (var dot = new SolidBrush(ink))
                 {
                     g.FillEllipse(dot, 6.8f, 21.8f, 3.4f, 3.4f);
                     g.FillEllipse(dot, 21.8f, 6.8f, 3.4f, 3.4f);
