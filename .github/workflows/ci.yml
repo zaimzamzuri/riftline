@@ -24,6 +24,7 @@ jobs:
       - name: Package
         run: powershell -NoProfile -ExecutionPolicy Bypass -File install\package.ps1
       - name: Install, update and remove it as the one-line installer does
+        shell: powershell # Windows PowerShell 5.1, which loads Riftline.exe's .NET Framework code
         run: |
           $ErrorActionPreference = 'Stop'
           $dir = Join-Path $env:ProgramFiles 'Riftline'
@@ -32,7 +33,7 @@ jobs:
           function Check($name, $ok) { if ($ok) { "PASS $name" } else { "FAIL $name"; $script:bad = 1 } }
           $bad = 0
           powershell -NoProfile -ExecutionPolicy Bypass -File install\windows.ps1 -From dist -NoLaunch
-          Check 'installs to Program Files' ((Test-Path "$dir\Riftline.exe") -and (Test-Path "$dir\wintun.dll"))
+          Check 'installs to Program Files' (Test-Path "$dir\Riftline.exe")
           Check 'adds it to the Start menu' (Test-Path $lnk)
           $reg = Get-ItemProperty $key
           Check 'adds it to Settings > Apps, with its version' ($reg.DisplayName -eq 'Riftline' -and $reg.DisplayVersion -like '1.*' -and $reg.UninstallString -like '*uninstall.ps1*')
@@ -43,7 +44,7 @@ jobs:
           Check 'installs again (an update) through the permission step' ((Test-Path "$dir\Riftline.exe") -and $LASTEXITCODE -eq 0)
           # A broken download is refused.
           Copy-Item dist bad -Recurse
-          Add-Content bad\Riftline-windows.zip 'x'
+          Add-Content bad\Riftline.exe 'x'
           powershell -NoProfile -ExecutionPolicy Bypass -File install\windows.ps1 -From bad -NoLaunch
           Check 'refuses a download that does not match SHA256SUMS' ($LASTEXITCODE -ne 0)
           # Remove it as Settings > Apps would.
@@ -51,6 +52,13 @@ jobs:
           cmd /c $reg.UninstallString
           Start-Sleep -Seconds 2
           Check 'Settings > Apps removes it all' (-not (Test-Path $dir) -and -not (Test-Path $key) -and -not (Test-Path $lnk))
+          # One file: the exe writes the wintun.dll inside it to Program Files and loads it.
+          $asm = [Reflection.Assembly]::LoadFile((Resolve-Path windows\Riftline.exe).Path)
+          $wd = $asm.GetType('Riftline.WintunDll')
+          $err = $wd.GetMethod('Ensure').Invoke($null, @())
+          $hash = (Get-FileHash "$dir\wintun.dll" -Algorithm SHA256).Hash.ToLower()
+          Check 'Riftline.exe sets up its own wintun.dll, in Program Files' ($null -eq $err -and $hash -eq $wd.GetField('Sha256').GetValue($null) -and (Test-Path "$dir\wintun-LICENSE.txt"))
+          Check 'and loads it from there' ((Get-Process -Id $PID).Modules.FileName -contains "$dir\wintun.dll")
           exit $bad
 
   relay:

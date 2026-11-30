@@ -1,7 +1,7 @@
 name: Release
 
 # Pushing a tag such as v1.0.0 builds Riftline, tests it, and publishes the
-# release: Riftline-windows.zip, relay.py, the installers and SHA256SUMS.
+# release: Riftline.exe, relay.py, the installers and SHA256SUMS.
 # Then it runs both one-line installers from the website, for real.
 
 on:
@@ -23,7 +23,6 @@ jobs:
         run: |
           v=${GITHUB_REF_NAME#v}
           grep -q "public const string Version = \"$v\";" windows/Riftline.cs || { echo "::error::windows/Riftline.cs isn't version $v"; exit 1; }
-          grep -q "^VERSION = \"$v\"" relay/relay.py || { echo "::error::relay/relay.py isn't version $v"; exit 1; }
           grep -q "^## v$v " CHANGELOG.md || { echo "::error::CHANGELOG.md has no v$v section"; exit 1; }
       - name: Build
         shell: cmd

@@ -8,7 +8,7 @@
 # release's SHA256SUMS, adds it to the Start menu and to Settings > Apps (to
 # remove it), and opens it. Run it again to update.
 param(
-  [string]$From = '',     # a folder with Riftline-windows.zip and SHA256SUMS, to test a build before release
+  [string]$From = '',     # a folder with Riftline.exe and SHA256SUMS, to test a build before release
   [switch]$NoLaunch,      # don't open Riftline afterwards
   [switch]$Uninstall,     # remove Riftline (Settings > Apps does the same)
   [switch]$Relaunched,    # set when this script started itself as administrator
@@ -81,23 +81,20 @@ param(
     $tmp = Join-Path ([IO.Path]::GetTempPath()) ("riftline-" + [Guid]::NewGuid().ToString('N'))
     New-Item -ItemType Directory -Path $tmp | Out-Null
     try {
-      foreach ($f in 'Riftline-windows.zip', 'SHA256SUMS') {
+      foreach ($f in 'Riftline.exe', 'SHA256SUMS') {
         if ($From) { Copy-Item (Join-Path $From $f) $tmp }
         else { Invoke-WebRequest -UseBasicParsing -Uri "https://github.com/$Repo/releases/latest/download/$f" -OutFile (Join-Path $tmp $f) }
       }
-      $want = (Get-Content (Join-Path $tmp 'SHA256SUMS') | Where-Object { $_ -match '^([0-9a-f]{64})\s+\*?Riftline-windows\.zip$' } | ForEach-Object { $Matches[1] }) | Select-Object -First 1
-      $got = (Get-FileHash (Join-Path $tmp 'Riftline-windows.zip') -Algorithm SHA256).Hash.ToLower()
+      $want = (Get-Content (Join-Path $tmp 'SHA256SUMS') | Where-Object { $_ -match '^([0-9a-f]{64})\s+\*?Riftline\.exe$' } | ForEach-Object { $Matches[1] }) | Select-Object -First 1
+      $got = (Get-FileHash (Join-Path $tmp 'Riftline.exe') -Algorithm SHA256).Hash.ToLower()
       if (-not $want -or $want -ne $got) { throw 'the download doesn''t match the release''s SHA256SUMS, so nothing was installed.' }
       Ok 'Downloaded, and checked against SHA256SUMS'
-      Expand-Archive -Path (Join-Path $tmp 'Riftline-windows.zip') -DestinationPath (Join-Path $tmp 'x') -Force
-      foreach ($f in 'Riftline.exe', 'wintun.dll') {
-        if (-not (Test-Path (Join-Path $tmp "x\$f"))) { throw "the download has no $f" }
-      }
 
       # ------------------------------------------------------- install
       New-Item -ItemType Directory -Path $Dir -Force | Out-Null
-      Copy-Item (Join-Path $tmp 'x\*') $Dir -Recurse -Force
       $exe = Join-Path $Dir 'Riftline.exe'
+      Copy-Item (Join-Path $tmp 'Riftline.exe') $exe -Force
+      # 1.0 shipped wintun.dll beside the app; 1.1 carries it inside and writes it here itself.
       $version = (Get-Item $exe).VersionInfo.ProductVersion
       Ok "Riftline $version in $Dir"
 
