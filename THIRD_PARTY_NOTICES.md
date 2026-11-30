@@ -94,3 +94,7 @@ Prebuilt Binaries License
 ## Fonts on the website
 
 The website serves [Geist](https://github.com/vercel/geist-font) and [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) from itself, both under the SIL Open Font License 1.1 (`site/fonts/OFL-*.txt`).
+
+## Maps on the website
+
+The website's dot maps (`site/img/map-*.svg`) are drawn from [Natural Earth](https://www.naturalearthdata.com/) land outlines, which are in the public domain, by `tools/mapgen/dots.js`.
