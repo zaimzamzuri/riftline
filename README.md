@@ -1,4 +1,4 @@
-<p align="center"><img src="site/img/mark.svg" width="96" height="96" alt=""></p>
+<p align="center"><img src="site/img/riftline.svg" width="96" height="96" alt=""></p>
 
 <h1 align="center">Riftline</h1>
 
