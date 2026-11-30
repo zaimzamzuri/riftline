@@ -94,16 +94,34 @@ try:
     s2.sendto(H.pack(b"GR", 1, DATA, 42, 2) + struct.pack("!HHI", 1, 0, 0x2112A442) + os.urandom(12), at)
     check("a stranger can't use someone else's session", recv(s2) is None and recv() is None)
 
+    # A ping through the relay. Some networks (cloud CI machines among them)
+    # drop pings now and then, so try two targets, a few times each.
     c.settimeout(10.0)
-    c.sendto(target(PING, 99, 4, KEY, "1.1.1.1", 0), at)
-    d = recv()
-    if kind(d) == PING_RESULT:
-        n = d[16]
-        rtts = [struct.unpack("!H", d[17 + 2 * i:19 + 2 * i])[0] for i in range(n)]
-        check("a ping through the relay answers", n == 4 and any(r != 0xFFFF for r in rtts),
-              "ms: %s" % [None if r == 0xFFFF else r / 10 for r in rtts])
+    answered, seen = False, []
+    for attempt, ip in enumerate(["1.1.1.1", "8.8.8.8"] * 2):
+        time.sleep(0.6 if attempt else 0)  # the relay allows two pings a second per player
+        c.sendto(target(PING, 99 + attempt, 4, KEY, ip, 0), at)
+        d = recv()
+        if kind(d) == PING_RESULT:
+            n = d[16]
+            rtts = [struct.unpack("!H", d[17 + 2 * i:19 + 2 * i])[0] for i in range(n)]
+            seen.append("%s %s" % (ip, [None if r == 0xFFFF else r / 10 for r in rtts]))
+            if n == 4 and any(r != 0xFFFF for r in rtts):
+                answered = True
+                break
+    if answered:
+        check("a ping through the relay answers", True, "ms: " + seen[-1])
     else:
-        check("a ping through the relay answers", False)
+        # Is it the relay, or can't this machine ping out at all?
+        flag = "-n" if sys.platform == "win32" else "-c"
+        try:
+            here = subprocess.run(["ping", flag, "2", "8.8.8.8"], capture_output=True, timeout=15).returncode == 0
+        except (OSError, subprocess.SubprocessError):
+            here = False
+        if here:
+            check("a ping through the relay answers", False, "; ".join(seen) or "no answer")
+        else:
+            print("SKIP a ping through the relay: this machine can't ping out either (%s)" % ("; ".join(seen) or "no answer"), flush=True)
     c.sendto(H.pack(b"GR", 1, CLOSE, 42, 0), at)
     time.sleep(0.3)
 finally:
