@@ -5,11 +5,11 @@
 <p align="center"><b>Lower ping, on a route you own.</b><br>
 Riftline sends your game's traffic through a relay you run, on a better path than your internet provider's, and tells you plainly when no path can help.</p>
 
-<p align="center"><a href="https://zaimzamzuri.github.io/riftline/">Website</a> · <a href="https://github.com/zaimzamzuri/riftline/releases/latest">Download</a> · <a href="#get-a-free-relay">Get a free relay</a> · <a href="relay/README.md">The relay and its protocol</a></p>
+<p align="center"><a href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><b>Download Riftline.exe</b></a> · <a href="https://zaimzamzuri.github.io/riftline/">Website</a> · <a href="#get-a-free-relay">Get a free relay</a> · <a href="relay/README.md">The relay and its protocol</a></p>
 
 ---
 
-**On your Windows PC**, in PowerShell:
+**On your Windows PC**: download [**Riftline.exe**](https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe) and run it. It's one file. Or install it with a Start menu entry, in PowerShell:
 
 ```powershell
 irm https://zaimzamzuri.github.io/riftline/win | iex
@@ -42,7 +42,9 @@ Your ping to a game server depends on the path your internet provider picks, and
 
 ### Windows
 
-In PowerShell (Start, type PowerShell, Enter):
+**Download and run:** [Riftline.exe](https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe), one file with nothing to unzip. Windows asks for permission when it starts (rerouting a game needs administrator rights). The first time you turn it on, it writes its network driver, `wintun.dll`, to `C:\Program Files\Riftline`, where only administrators can change it, and checks it against its SHA-256 before loading it.
+
+**Or install it**, with a Start menu entry and an uninstaller, in PowerShell (Start, type PowerShell, Enter):
 
 ```powershell
 irm https://zaimzamzuri.github.io/riftline/win | iex
@@ -50,9 +52,7 @@ irm https://zaimzamzuri.github.io/riftline/win | iex
 
 It downloads the latest release, checks it against the release's `SHA256SUMS`, installs it to `C:\Program Files\Riftline`, adds it to the Start menu and to **Settings > Apps** (to remove it), and opens it. Windows asks for permission once: Riftline reroutes games, which needs administrator rights, so it lives where only administrators can change it. Run the same line again to update.
 
-Or download `Riftline-windows.zip` from the [latest release](https://github.com/zaimzamzuri/riftline/releases/latest), unzip it anywhere, and run `Riftline.exe` (keep `wintun.dll` next to it).
-
-Windows 10 or 11, 64-bit. Riftline isn't code-signed yet, so Windows SmartScreen may warn about the downloaded zip; the one-line installer checks the files itself.
+Windows 10 or 11, 64-bit. Riftline isn't code-signed yet, so Windows SmartScreen may say "Windows protected your PC" about the downloaded exe: choose **More info**, then **Run anyway**. Every release is built by GitHub Actions and comes with a `SHA256SUMS` list, which the one-line installer checks for you.
 
 ## Get a free relay
 
@@ -111,12 +111,12 @@ powershell -File windows\tests.ps1 windows\Riftline.exe
 powershell -File install\package.ps1
 ```
 
-`build.bat` uses the C# compiler in .NET Framework 4, which every Windows 10 and 11 has: no SDK or Visual Studio needed. To reroute, `Riftline.exe` needs `wintun.dll` (amd64) next to it, from [wintun.net](https://www.wintun.net) (`package.ps1` fetches the release's pinned copy).
+`build.bat` uses the C# compiler in .NET Framework 4, which every Windows 10 and 11 has: no SDK or Visual Studio needed. It fetches `wintun.dll` 0.14.1 (amd64) from [wintun.net](https://www.wintun.net) once, checks its SHA-256, and builds it into `Riftline.exe`.
 
 ## What's been tested
 
-- **The Windows app:** its unit tests (the relay code, the wire format, packet de-duplication, address ranges, path statistics and the path chooser, and VALORANT's address ranges from RIPEstat), on every change in CI.
-- **The Windows installer:** installing to Program Files, the permission step, an update, a tampered download refused, and removal from Settings > Apps, on every change in CI.
+- **The Windows app:** its unit tests (the `wintun.dll` inside it, the relay code, the wire format, packet de-duplication, address ranges, path statistics and the path chooser, and VALORANT's address ranges from RIPEstat), on every change in CI.
+- **The Windows installer:** installing to Program Files, the permission step, an update, a tampered download refused, and removal from Settings > Apps, on every change in CI. CI also has `Riftline.exe` write its `wintun.dll` to Program Files and load it, as administrator.
 - **The relay:** its protocol test (refusals, real traffic to Google's STUN server and back, packets sent twice arriving once, strangers kept out, pings), with the newest Python and with Python 3.7.
 - **The relay installer:** on fresh Debian 12, Debian 13, Ubuntu 22.04 (with ufw on) and Ubuntu 24.04 (with Oracle Cloud's firewall rules), and on every change in CI. As the Project OWN app, on all four and on a real 1 GB Oracle Cloud server.
 
@@ -124,4 +124,4 @@ powershell -File install\package.ps1
 
 ## Changelog and licence
 
-What changed in each release is in [CHANGELOG.md](CHANGELOG.md). Riftline is under the [MIT License](LICENSE). `wintun.dll`, shipped next to it, is WireGuard LLC's and comes with its own licence (`wintun-LICENSE.txt` in the zip).
+What changed in each release is in [CHANGELOG.md](CHANGELOG.md). Riftline is under the [MIT License](LICENSE). The `wintun.dll` inside it is WireGuard LLC's, under its own licence: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

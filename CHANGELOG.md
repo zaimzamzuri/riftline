@@ -2,6 +2,15 @@
 
 What changed in each release, newest first.
 
+## v1.1.0 (2026-11-30)
+
+**Riftline.exe is one file.** Download it and run it: no zip, nothing to keep beside it.
+- `wintun.dll` (Wintun 0.14.1, amd64, pinned and checked) now travels inside `Riftline.exe`. The first time Riftline turns on, it writes it to `C:\Program Files\Riftline`, where only administrators can change it, checks its SHA-256, and loads it from there before anything else can load a `wintun.dll`. (Riftline runs as administrator, so a copy anyone could swap would be a way in.)
+- Releases carry `Riftline.exe` itself instead of `Riftline-windows.zip`. The one-line installer installs the exe the same way, after checking it against `SHA256SUMS`.
+- `build.bat` fetches and checks Wintun by itself (`windows/get-wintun.ps1`); the unit tests check the copy inside the exe, and CI has the exe set it up and load it, as administrator.
+- **A new website for players**: a big download button, a route monitor (an illustration of what Riftline shows), three steps to lower ping, the shortcut map, the loadout, Riftline next to paid boosters, spawning a free relay, safety and questions from the lobby.
+- `THIRD_PARTY_NOTICES.md` carries Wintun's licence.
+
 ## v1.0.0 (2026-11-30)
 
 The first release, as Riftline. It was built as "Game Route" and renamed before going public.

@@ -39,14 +39,14 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Riftline")]
 [assembly: AssemblyDescription("Finds a faster path to your game server")]
 [assembly: AssemblyCopyright("MIT License")]
-[assembly: AssemblyVersion("1.0.0.0")]
-[assembly: AssemblyFileVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyFileVersion("1.1.0.0")]
 
 namespace Riftline
 {
     static class Program
     {
-        public const string Version = "1.0.0";
+        public const string Version = "1.1.0";
         public const string Website = "https://github.com/zaimzamzuri/riftline";
 
         public static string Dir
