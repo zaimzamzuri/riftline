@@ -1,4 +1,4 @@
-// Game Route: finds a faster path to your game server, sends only the game's
+// Riftline: finds a faster path to your game server, sends only the game's
 // traffic through it, and says plainly when no path can help.
 //
 // How it works:
@@ -34,19 +34,19 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("Game Route")]
-[assembly: AssemblyProduct("Game Route")]
+[assembly: AssemblyTitle("Riftline")]
+[assembly: AssemblyProduct("Riftline")]
 [assembly: AssemblyDescription("Finds a faster path to your game server")]
 [assembly: AssemblyCopyright("MIT License")]
 [assembly: AssemblyVersion("1.0.0.0")]
 [assembly: AssemblyFileVersion("1.0.0.0")]
 
-namespace GameRoute
+namespace Riftline
 {
     static class Program
     {
         public const string Version = "1.0.0";
-        public const string Website = "https://github.com/zaimzamzuri/game-route";
+        public const string Website = "https://github.com/zaimzamzuri/riftline";
 
         public static string Dir
         {
@@ -64,11 +64,11 @@ namespace GameRoute
             if (args.Length >= 2 && args[0] == "--selftest") return SelfTest.Run(args[1], args.Skip(2).ToArray());
 
             bool fresh;
-            using (var one = new Mutex(true, "GameRoute-one-window", out fresh))
+            using (var one = new Mutex(true, "Riftline-one-window", out fresh))
             {
                 if (!fresh)
                 {
-                    MessageBox.Show("Game Route is already open.", "Game Route", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    MessageBox.Show("Riftline is already open.", "Riftline", MessageBoxButtons.OK, MessageBoxIcon.Information);
                     return 0;
                 }
                 Native.UseSystemDpi();
@@ -308,17 +308,18 @@ namespace GameRoute
         public DateTime LastAnswer = DateTime.MinValue;
         public PathStats Self; // round trip to the relay itself
 
-        public string Code { get { return "gr1:" + Host + ":" + Port + ":" + Key; } }
+        public string Code { get { return "rift1:" + Host + ":" + Port + ":" + Key; } }
         public bool Alive { get { return (DateTime.Now - LastAnswer).TotalSeconds < 30; } }
 
-        // gr1:<host>:<port>:<key>, as printed by the relay's setup script.
+        // rift1:<host>:<port>:<key>, as printed by the relay's setup (or gr1:, from
+        // when Riftline was called Game Route, as Project OWN 0.15.0 prints it).
         public static Relay Parse(string code, out string error)
         {
             error = null;
-            var m = Regex.Match((code ?? "").Trim(), @"^gr1:([A-Za-z0-9.\-]+):(\d{1,5}):([A-Za-z0-9_\-]{8,64})$");
+            var m = Regex.Match((code ?? "").Trim(), @"^(?:rift1|gr1):([A-Za-z0-9.\-]+):(\d{1,5}):([A-Za-z0-9_\-]{8,64})$");
             if (!m.Success)
             {
-                error = "That doesn't look like a relay code. It starts with gr1: and the relay's setup prints it at the end.";
+                error = "That doesn't look like a relay code. It starts with rift1: and the relay's setup prints it at the end.";
                 return null;
             }
             int port = int.Parse(m.Groups[2].Value, CultureInfo.InvariantCulture);
@@ -390,7 +391,7 @@ namespace GameRoute
     static class Settings
     {
         public static readonly string Dir =
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "GameRoute");
+            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Riftline");
         public static readonly object Gate = new object();
         public static List<Relay> Relays = new List<Relay>();
         public static List<GameDef> Games = new List<GameDef>();
@@ -399,10 +400,27 @@ namespace GameRoute
 
         static string FilePath { get { return Path.Combine(Dir, "settings.ini"); } }
 
+        // Riftline was called Game Route while it was being built: keep the
+        // relays and games of anyone who ran it then.
+        static void MoveFromGameRoute()
+        {
+            try
+            {
+                string old = Path.Combine(Path.GetDirectoryName(Dir), "GameRoute");
+                if (!File.Exists(FilePath) && File.Exists(Path.Combine(old, "settings.ini")))
+                {
+                    Directory.CreateDirectory(Dir);
+                    File.Copy(Path.Combine(old, "settings.ini"), FilePath);
+                }
+            }
+            catch (Exception) { }
+        }
+
         public static void Load()
         {
             lock (Gate)
             {
+                MoveFromGameRoute();
                 Relays.Clear();
                 Games.Clear();
                 LastServer.Clear();
@@ -507,7 +525,7 @@ namespace GameRoute
             try
             {
                 string json = Get("https://stat.ripe.net/data/announced-prefixes/data.json?resource=AS" + asn +
-                                  "&min_peers_seeing=10&sourceapp=gameroute");
+                                  "&min_peers_seeing=10&sourceapp=riftline");
                 var list = new List<Prefix>();
                 foreach (Match m in Regex.Matches(json, "\"prefix\"\\s*:\\s*\"(\\d+\\.\\d+\\.\\d+\\.\\d+/\\d+)\""))
                 {
@@ -540,7 +558,7 @@ namespace GameRoute
             try
             {
                 string json = Get("https://stat.ripe.net/data/network-info/data.json?resource=" + IP4.Text(ip) +
-                                  "&sourceapp=gameroute");
+                                  "&sourceapp=riftline");
                 var m = Regex.Match(json, "\"asns\"\\s*:\\s*\\[\\s*\"?(\\d+)");
                 int asn;
                 return m.Success && int.TryParse(m.Groups[1].Value, out asn) ? asn : 0;
@@ -553,7 +571,7 @@ namespace GameRoute
             ServicePointManager.SecurityProtocol |= (SecurityProtocolType)3072; // TLS 1.2
             using (var wc = new WebClient())
             {
-                wc.Headers[HttpRequestHeader.UserAgent] = "GameRoute/" + Program.Version;
+                wc.Headers[HttpRequestHeader.UserAgent] = "Riftline/" + Program.Version;
                 wc.Encoding = Encoding.UTF8;
                 return wc.DownloadString(url);
             }
@@ -662,7 +680,7 @@ namespace GameRoute
 
     class NetWatch : IDisposable
     {
-        const string SessionName = "GameRoute-Network";
+        const string SessionName = "Riftline-Network";
         const int PropsSize = 120 + 512;
         static readonly Guid KernelNetwork = new Guid("7dd42a49-5329-4832-8dfd-43d979153a88");
 
@@ -868,7 +886,7 @@ namespace GameRoute
             public readonly ManualResetEvent Done = new ManualResetEvent(false);
         }
 
-        static readonly byte[] Pad = Encoding.ASCII.GetBytes("game-route-timing-probe..");
+        static readonly byte[] Pad = Encoding.ASCII.GetBytes("riftline-timing-probe....");
         readonly Socket sock;
         readonly ushort ident;
         readonly object sendLock = new object();
@@ -1470,7 +1488,7 @@ namespace GameRoute
 
     class Tunnel : IDisposable
     {
-        public const string AdapterName = "Game Route";
+        public const string AdapterName = "Riftline";
         public const uint Address = 0xC6124D01; // 198.18.77.1, from the range set aside for network tests
         static Guid adapterGuid = new Guid("8f6d3b2a-41c7-4e59-9d0b-7a2e6c1f5b34");
 
@@ -1507,7 +1525,7 @@ namespace GameRoute
         {
             adapter = Native.WintunCreateAdapter(AdapterName, AdapterName, ref adapterGuid);
             if (adapter == IntPtr.Zero)
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows didn't create the Game Route network adapter");
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "Windows didn't create the Riftline network adapter");
             Native.WintunGetAdapterLUID(adapter, out luid);
             session = Native.WintunStartSession(adapter, 0x400000);
             if (session == IntPtr.Zero)
@@ -1515,7 +1533,7 @@ namespace GameRoute
                 int err = Marshal.GetLastWin32Error();
                 Native.WintunCloseAdapter(adapter);
                 adapter = IntPtr.Zero;
-                throw new Win32Exception(err, "The Game Route network adapter didn't start");
+                throw new Win32Exception(err, "The Riftline network adapter didn't start");
             }
             readEvent = Native.WintunGetReadWaitEvent(session);
             int e = SetAddress();
@@ -1532,7 +1550,7 @@ namespace GameRoute
             keeper.IsBackground = true;
             keeper.Name = "tunnel upkeep";
             keeper.Start();
-            log("The Game Route adapter is up.");
+            log("The Riftline adapter is up.");
         }
 
         int SetAddress()
@@ -1908,7 +1926,7 @@ namespace GameRoute
             adapter = IntPtr.Zero;
             if (hub.OnData == (Action<ulong, uint, byte[], int, int>)FromRelay) hub.OnData = null;
             hub.OnAnswer = null;
-            log("Game Route is off. Games use their normal path again.");
+            log("Riftline is off. Games use their normal path again.");
         }
     }
 
@@ -2117,7 +2135,7 @@ namespace GameRoute
             smallFont = new Font(Font.FontFamily, Font.SizeInPoints * 0.92f);
             boldFont = new Font(Font, FontStyle.Bold);
 
-            Text = "Game Route";
+            Text = "Riftline";
             Icon = Icons.MakeMultiSize();
             AutoScaleMode = AutoScaleMode.None;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -2134,7 +2152,7 @@ namespace GameRoute
             root.Padding = new Padding(S(22), S(14), S(22), S(14));
             root.ColumnStyles.Add(new ColumnStyle(SizeType.AutoSize));
 
-            AddLabel(root, "Game Route", titleFont, SystemColors.ControlText, 0);
+            AddLabel(root, "Riftline", titleFont, SystemColors.ControlText, 0);
             AddLabel(root, "Finds a faster path to your game server and sends only your game through it. " +
                            "When no path can help, it tells you why.", null, HintColor, S(2));
 
@@ -2258,7 +2276,7 @@ namespace GameRoute
             bottom.Controls.Add(logLink, 0, 0);
             bottom.Controls.Add(closeButton, 2, 0);
             root.Controls.Add(bottom);
-            setupLabel = AddLabel(root, "Game Route only changes how your game's traffic travels. It never touches the game " +
+            setupLabel = AddLabel(root, "Riftline only changes how your game's traffic travels. It never touches the game " +
                                         "or its anti-cheat.", smallFont, HintColor, S(10));
 
             Controls.Add(root);
@@ -2340,13 +2358,13 @@ namespace GameRoute
                         Log.Write("Network events: " + watch.Error);
                         if (problem == null)
                             problem = Program.IsAdmin()
-                                ? "Windows didn't let Game Route watch network traffic (" + watch.Error + ")."
-                                : "Game Route needs administrator permission. Close it and open it again, then click Yes when Windows asks.";
+                                ? "Windows didn't let Riftline watch network traffic (" + watch.Error + ")."
+                                : "Riftline needs administrator permission. Close it and open it again, then click Yes when Windows asks.";
                     }
                     hub = new RelayHub();
                     racer = new Racer(pinger, hub);
                     foreach (var r in Settings.Relays) r.Resolve();
-                    Log.Write("Game Route " + Program.Version + " started. Connection: " + (uplink != null ? uplink.ToString() : "none"));
+                    Log.Write("Riftline " + Program.Version + " started. Connection: " + (uplink != null ? uplink.ToString() : "none"));
                     foreach (var g in Settings.Games.ToList()) Ripe.RoutesFor(g); // fill the cache
                 }
                 catch (Exception ex) { problem = ex.Message; }
@@ -2375,8 +2393,8 @@ namespace GameRoute
             if (tunnel != null && tunnel.Running)
             {
                 string busy = MatchThroughRelay();
-                if (busy != null && MessageBox.Show(this, "A match is going through " + busy + " right now. Closing Game Route " +
-                        "will probably disconnect you from it.\n\nClose anyway?", "Game Route",
+                if (busy != null && MessageBox.Show(this, "A match is going through " + busy + " right now. Closing Riftline " +
+                        "will probably disconnect you from it.\n\nClose anyway?", "Riftline",
                         MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes)
                 {
                     e.Cancel = true;
@@ -2663,18 +2681,18 @@ namespace GameRoute
         {
             if (switching) return;
             if (tunnel != null) { TurnOff(); return; }
-            if (startProblem != null) { MessageBox.Show(this, startProblem, "Game Route", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
+            if (startProblem != null) { MessageBox.Show(this, startProblem, "Riftline", MessageBoxButtons.OK, MessageBoxIcon.Warning); return; }
             if (Settings.Relays.Count == 0)
             {
                 MessageBox.Show(this, "Add a relay first. A relay is a small program on a server near the game servers; " +
                                 "your game's traffic can take a faster path through it.\n\nYou can set one up for free: " +
-                                "click \"How to get a free relay\".", "Game Route", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                                "click \"How to get a free relay\".", "Riftline", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
             if (!File.Exists(Path.Combine(Program.Dir, "wintun.dll")))
             {
-                MessageBox.Show(this, "wintun.dll is missing. It comes in the same zip as Game Route: keep it in the same folder as GameRoute.exe.",
-                                "Game Route", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                MessageBox.Show(this, "wintun.dll is missing. It comes in the same zip as Riftline: keep it in the same folder as Riftline.exe.",
+                                "Riftline", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return;
             }
             switching = true;
@@ -2697,10 +2715,10 @@ namespace GameRoute
                     var all = new List<Prefix>();
                     foreach (var g in Settings.Games.ToList()) all.AddRange(Ripe.RoutesFor(g));
                     int n = tun.AddRoutes(all);
-                    Log.Write("Game Route is on: " + n + " game-server address ranges go through the adapter.");
+                    Log.Write("Riftline is on: " + n + " game-server address ranges go through the adapter.");
                 }
-                catch (DllNotFoundException) { error = "wintun.dll couldn't be loaded. Keep it in the same folder as GameRoute.exe."; }
-                catch (Exception ex) { error = "Game Route couldn't turn on: " + ex.Message; }
+                catch (DllNotFoundException) { error = "wintun.dll couldn't be loaded. Keep it in the same folder as Riftline.exe."; }
+                catch (Exception ex) { error = "Riftline couldn't turn on: " + ex.Message; }
                 if (error != null && tun != null) { try { tun.Dispose(); } catch (Exception) { } tun = null; }
                 if (error != null) Log.Write(error);
                 try
@@ -2710,7 +2728,7 @@ namespace GameRoute
                         switching = false;
                         if (closing) { if (tun != null) tun.Dispose(); return; }
                         tunnel = tun;
-                        if (error != null) MessageBox.Show(this, error, "Game Route", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                        if (error != null) MessageBox.Show(this, error, "Riftline", MessageBoxButtons.OK, MessageBoxIcon.Warning);
                         RefreshAll();
                     });
                 }
@@ -2723,8 +2741,8 @@ namespace GameRoute
         void TurnOff()
         {
             string busy = MatchThroughRelay();
-            if (busy != null && MessageBox.Show(this, "A match is going through " + busy + " right now. Turning Game Route off " +
-                    "will probably disconnect you from it.\n\nTurn off anyway?", "Game Route",
+            if (busy != null && MessageBox.Show(this, "A match is going through " + busy + " right now. Turning Riftline off " +
+                    "will probably disconnect you from it.\n\nTurn off anyway?", "Riftline",
                     MessageBoxButtons.YesNo, MessageBoxIcon.Warning) != DialogResult.Yes) return;
             var tun = tunnel;
             tunnel = null;
@@ -2779,7 +2797,7 @@ namespace GameRoute
         {
             var r = list.SelectedItems.Count > 0 ? list.SelectedItems[0].Tag as Relay : null;
             if (r == null) return;
-            if (MessageBox.Show(this, "Remove " + r.Name + " (" + r.Host + ")?", "Game Route", MessageBoxButtons.YesNo,
+            if (MessageBox.Show(this, "Remove " + r.Name + " (" + r.Host + ")?", "Riftline", MessageBoxButtons.YesNo,
                                 MessageBoxIcon.Question) != DialogResult.Yes) return;
             lock (Settings.Gate) Settings.Relays.Remove(r);
             Settings.Save();
@@ -2890,7 +2908,7 @@ namespace GameRoute
             var h = home != null && (DateTime.Now - home.When).TotalMinutes < 15 ? home : null;
             int relays = Settings.Relays.Count;
 
-            if (startProblem != null) { v.Head = "Game Route can't run yet."; v.Advice = startProblem; v.Bad = true; return v; }
+            if (startProblem != null) { v.Head = "Riftline can't run yet."; v.Advice = startProblem; v.Bad = true; return v; }
             if (h != null)
             {
                 bool shaky = h.Router != null && (h.Router.Loss >= 1 || h.Router.Jitter >= 10);
@@ -2924,13 +2942,13 @@ namespace GameRoute
             if (pid == 0 && srv == 0)
             {
                 v.Head = "Start your game and play a match.";
-                v.Advice = "Game Route finds the game's server from its traffic, then times every path to it.";
+                v.Advice = "Riftline finds the game's server from its traffic, then times every path to it.";
                 return v;
             }
             if (srv == 0)
             {
                 v.Head = "Waiting for a match.";
-                v.Advice = "When a match starts, Game Route finds the server and times every path to it.";
+                v.Advice = "When a match starts, Riftline finds the server and times every path to it.";
                 return v;
             }
             if (pid == 0)
@@ -2948,7 +2966,7 @@ namespace GameRoute
             if (r.Target == 0)
             {
                 v.Head = "This server can't be timed.";
-                v.Advice = "It doesn't answer pings and neither do the routers in front of it, so Game Route can't compare paths to it.";
+                v.Advice = "It doesn't answer pings and neither do the routers in front of it, so Riftline can't compare paths to it.";
                 return v;
             }
             if (r.Direct == null)
@@ -3034,7 +3052,7 @@ namespace GameRoute
                 {
                     var f = tunnel.Flows().Where(x => x.Dst == srv && !x.Closed).OrderByDescending(x => x.DownPackets).FirstOrDefault();
                     if (f != null) now = "This match goes through " + f.PathName + ".";
-                    else if (tunnel.KeptDirect().Contains(srv)) now = "This match started before Game Route was on, so it stays on the normal path.";
+                    else if (tunnel.KeptDirect().Contains(srv)) now = "This match started before Riftline was on, so it stays on the normal path.";
                 }
                 string next = current != null && current.Alive ? "New matches go through " + current.Name + "."
                                                                : "New matches use the normal path until a relay proves faster.";
@@ -3161,7 +3179,7 @@ namespace GameRoute
             root.ColumnCount = 1;
             root.AutoSize = true;
             root.Padding = new Padding(S(18), S(14), S(18), S(14));
-            Label(root, "Paste the relay code. The relay's setup prints it at the end, starting with gr1:", w, 0);
+            Label(root, "Paste the relay code. The relay's setup prints it at the end, starting with rift1:", w, 0);
             codeBox = new TextBox();
             codeBox.Width = w;
             codeBox.Margin = new Padding(0, S(6), 0, 0);
@@ -3275,7 +3293,7 @@ namespace GameRoute
             root.ColumnCount = 1;
             root.AutoSize = true;
             root.Padding = new Padding(S(18), S(14), S(18), S(14));
-            Note(root, "Games Game Route watches for:", w, 0, true);
+            Note(root, "Games Riftline watches for:", w, 0, true);
             mine = new ListBox();
             mine.Size = new Size(w, S(84));
             mine.Margin = new Padding(0, S(6), 0, 0);
