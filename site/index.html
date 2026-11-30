@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Riftline · skip the scenic route</title>
-<meta name="description" content="Your internet provider decides how your game's traffic reaches the server, and it isn't always the short way. Riftline times every route and moves only your game onto the fastest, through a relay you run. Free and open source, for Windows.">
+<title>Riftline · lower your ping</title>
+<meta name="description" content="Lower ping, less lag: Riftline finds a faster route to your game server and sends only your game through it, using a relay you run. Free and open source, for Windows.">
 <meta name="theme-color" content="#070b14">
-<meta property="og:title" content="Riftline · skip the scenic route">
+<meta property="og:title" content="Riftline · lower your ping">
 <meta property="og:description" content="Every route to your game server, timed. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
 <meta property="og:type" content="website">
 <link rel="icon" href="img/mark.svg" type="image/svg+xml">
@@ -96,7 +96,7 @@ nav.top .btn { height: 40px; padding: 0 15px; font-size: 14.5px; border-radius: 
 .status b { text-transform: none; display: inline-flex; align-items: center; gap: 8px; color: var(--route-ink); font-weight: 600; }
 .status b::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--route); box-shadow: 0 0 0 4px color-mix(in srgb, var(--route) 22%, transparent); }
 h1 { margin: 0 0 30px; font-size: clamp(48px, 6vw, 88px); line-height: .9; font-weight: 820; letter-spacing: -.048em; }
-h1 .det { position: relative; display: inline-block; white-space: nowrap; color: var(--detour-ink); }
+h1 .det { position: relative; display: inline-block; white-space: nowrap; color: var(--route-ink); }
 h1 .det svg { position: absolute; left: 0; right: 0; bottom: -.14em; width: 100%; height: .2em; overflow: visible; }
 h1 .det path { fill: none; stroke: var(--detour); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; animation: draw 1.6s .5s cubic-bezier(.6, 0, .2, 1) forwards; vector-effect: non-scaling-stroke; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
@@ -349,8 +349,8 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
   <div class="wrap hero-grid">
     <div>
       <div class="status label"><b>v<span data-ver>1.2.0</span></b><span>Free</span><span>Open source</span><span>Windows 10 · 11</span></div>
-      <h1>Skip the <span class="det">scenic route.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 C 30 -6, 52 26, 80 10 S 128 -4, 150 12 S 196 22, 218 6 S 270 2, 298 12"/></svg></span></h1>
-      <p class="lede">Your internet provider decides how your game's traffic reaches the server, and it isn't always the short way. <b>Riftline</b> times every route and moves only your game onto the fastest one, through a relay you run.</p>
+      <h1>Lower your <span class="det">ping.<svg viewBox="0 0 300 20" preserveAspectRatio="none" aria-hidden="true"><path d="M2 10 C 30 -6, 52 26, 80 10 S 128 -4, 150 12 S 196 22, 218 6 S 270 2, 298 12"/></svg></span></h1>
+      <p class="lede">Your ISP doesn't always send your game the fastest way to the server. <b>Riftline</b> tests every route, live, and puts only your game on the fastest one, through a relay you run. Less lag, fewer spikes, and the numbers to prove it.</p>
       <div class="ctas">
         <a class="btn solid" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · one file</small></span></a>
         <a class="btn ghost" href="#get-a-free-relay">Get a free relay</a>
@@ -359,7 +359,7 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
       <p class="fine">Or install it with a Start menu entry: paste that into PowerShell.</p>
     </div>
 
-    <figure class="map" aria-label="An example on a map of Southeast Asia: from Kuala Lumpur, the internet provider's route to a game server in Singapore goes by way of Hong Kong and takes 92 ms; through a relay in Singapore it takes 14 ms">
+    <figure class="map" aria-label="An example on a map of Southeast Asia: from Kuala Lumpur, the ISP's route to a game server in Singapore goes via Hong Kong and takes 92 ms; through a relay in Singapore it takes 14 ms">
       <div class="map-top label"><span class="live">Route monitor</span><span>VALORANT · Singapore</span></div>
       <div class="stage">
         <img src="img/map-sea.svg" alt="">
@@ -374,14 +374,14 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
           </g>
         </svg>
         <div class="pin kl" style="left:20.33%;top:76.7%"><i></i><span class="tag kl label">Kuala Lumpur<small>you</small></span></div>
-        <div class="pin hk" style="left:64.91%;top:9.4%"><i></i><span class="tag hk label">Hong Kong<small>your provider's detour</small></span></div>
+        <div class="pin hk" style="left:64.91%;top:9.4%"><i></i><span class="tag hk label">Hong Kong<small>where your ISP sends you</small></span></div>
         <div class="pin sg" style="left:27.95%;top:82.98%"><i></i><span class="tag sg label">Singapore<small>your relay · the game server</small></span></div>
       </div>
       <div class="reads">
-        <div class="read isp"><span class="label">Your provider</span><div class="ms num"><span id="r-isp">92</span><small>ms</small></div><p>by way of Hong Kong</p></div>
-        <div class="read rift"><span class="label">Riftline</span><div class="ms num"><span id="r-rift">14</span><small>ms</small></div><p>through your relay</p></div>
+        <div class="read isp"><span class="label">Your ISP's route</span><div class="ms num"><span id="r-isp">92</span><small>ms</small></div><p>via Hong Kong</p></div>
+        <div class="read rift"><span class="label">With Riftline</span><div class="ms num"><span id="r-rift">14</span><small>ms</small></div><p>through your relay</p></div>
       </div>
-      <p class="map-note">An example of a real kind of detour. Riftline shows your own routes.</p>
+      <p class="map-note">An example of a real problem: ISPs often route traffic the long way. Riftline shows your own numbers.</p>
     </figure>
   </div>
 </header>
@@ -398,10 +398,10 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
 
   <section id="paths" aria-labelledby="paths-h">
     <div class="head split rv">
-      <div><p class="kicker label"><i></i>Paths<span>· timed every few seconds</span></p><h2 id="paths-h">Every route to the server, on the board.</h2></div>
-      <p class="intro">Your normal path, and one through each of your relays: ping, jitter and loss to the exact server you're playing on. When nothing beats your normal path, Riftline says so and stays out of the way.</p>
+      <div><p class="kicker label"><i></i>Paths<span>· timed every few seconds</span></p><h2 id="paths-h">Every route, tested live.</h2></div>
+      <p class="intro">Your normal connection, and one through each of your relays: ping, jitter and packet loss to the exact server you're playing on. When nothing beats your normal path, Riftline says so and stays out of the way.</p>
     </div>
-    <div class="board rv" id="board" role="img" aria-label="Example paths: normal path by way of Hong Kong, 92 ms, slow; Singapore relay, 14 ms, fastest; a friend's PC in Kuala Lumpur, 23 ms, standing by">
+    <div class="board rv" id="board" role="img" aria-label="Example paths: normal path via Hong Kong, 92 ms, slow; Singapore relay, 14 ms, fastest; a friend's PC in Kuala Lumpur, 23 ms, standing by">
       <div class="board-top label"><span>Paths to 203.0.113.45 : 7081</span><span class="live">Timing</span></div>
       <div class="b-row b-head" aria-hidden="true"></div>
     </div>
@@ -516,7 +516,7 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
     <div class="faq">
       <div class="head rv"><p class="kicker label"><i></i>FAQ</p><h2 id="faq-h">Fair questions.</h2><p class="intro">Something else? <a href="https://github.com/zaimzamzuri/riftline/issues">Ask on GitHub</a>.</p></div>
       <div class="rv">
-        <details><summary>Will it lower my ping?</summary><p>When your provider's path to the game is the problem, often yes, and Riftline shows the numbers for every path so you can see it. When your normal path is already the shortest, nothing beats it, and Riftline tells you that instead of pretending.</p></details>
+        <details><summary>Will it lower my ping?</summary><p>When your ISP's route to the game is the problem, often yes, and Riftline shows the numbers for every path so you can see it. When your normal path is already the shortest, nothing beats it, and Riftline tells you that instead of pretending.</p></details>
         <details><summary>Where should the relay be?</summary><p>As close to the game's servers as you can get: the same city is best. Find the region you play on and pick a server there.</p></details>
         <details><summary>Could it get my account banned?</summary><p>Riftline only changes the network path, the way other ping tools do, and never touches the game, its files or its memory. Each game's rules are its own, though, and no tool can promise what an anti-cheat decides.</p></details>
         <details><summary>Windows says "Windows protected your PC".</summary><p>Riftline isn't code-signed yet, so SmartScreen doesn't recognise it: choose More info, then Run anyway. The source is public, and every release is built by GitHub Actions with a SHA-256 list that the PowerShell installer checks for you.</p></details>
@@ -528,7 +528,7 @@ footer .legal { flex-basis: 100%; margin: 0; font-size: 12.5px; }
   </section>
 
   <div class="final rv">
-    <h2>Take the <span>short way.</span></h2>
+    <h2>Less lag. <span>Free.</span></h2>
     <p>Free, open source and yours to run. No account, no subscription.</p>
     <div class="ctas">
       <a class="btn solid" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · v<span data-ver>1.2.0</span></small></span></a>
