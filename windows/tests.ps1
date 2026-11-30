@@ -9,6 +9,14 @@ function T([string]$n) { $asm.GetType("Riftline.$n", $true) }
 $fails = 0
 function Check([string]$name, [bool]$ok, $extra) { if ($ok) { "PASS $name $extra" } else { "FAIL $name $extra"; $script:fails++ } }
 
+# One file: wintun.dll and its licence travel inside Riftline.exe
+$wd = T 'WintunDll'
+$inside = $wd.GetMethod('Inside', $bf).Invoke($null, @('wintun.dll'))
+$want = $wd.GetField('Sha256', $bf).GetValue($null)
+Check "wintun.dll is inside, the pinned build" ($null -ne $inside -and $wd.GetMethod('Hash', $bf).Invoke($null, @(,$inside)) -eq $want) $want
+Check "with its licence" ($null -ne $wd.GetMethod('Inside', $bf).Invoke($null, @('wintun-LICENSE.txt'))) ''
+Check "written to Program Files when needed" ($wd.GetProperty('Dir', $bf).GetValue($null) -eq (Join-Path $env:ProgramFiles 'Riftline')) ''
+
 # Dedup
 $d = [Activator]::CreateInstance((T 'Dedup'), $true)
 $acc = $d.GetType().GetMethod('Accept', $bf)

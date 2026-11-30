@@ -10,7 +10,8 @@
 //  - Every few seconds the normal path and each relay path are timed to the
 //    server, and new matches take whichever is fastest.
 //
-// Build with build.bat. Rerouting needs wintun.dll (www.wintun.net) next to the exe.
+// Build with build.bat: it fetches wintun.dll (www.wintun.net, pinned) and builds it
+// into Riftline.exe, which writes it to Program Files when it first needs it.
 
 using System;
 using System.Collections.Generic;
@@ -1512,6 +1513,8 @@ namespace Riftline
 
         public Tunnel(Uplink up, RelayHub hub, Pinger pinger, Action<string> log)
         {
+            string problem = WintunDll.Ensure();
+            if (problem != null) throw new InvalidOperationException("its network driver (Wintun) couldn't be set up: " + problem);
             this.up = up;
             this.hub = hub;
             this.pinger = pinger;
@@ -2689,12 +2692,6 @@ namespace Riftline
                                 "click \"How to get a free relay\".", "Riftline", MessageBoxButtons.OK, MessageBoxIcon.Information);
                 return;
             }
-            if (!File.Exists(Path.Combine(Program.Dir, "wintun.dll")))
-            {
-                MessageBox.Show(this, "wintun.dll is missing. It comes in the same zip as Riftline: keep it in the same folder as Riftline.exe.",
-                                "Riftline", MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                return;
-            }
             switching = true;
             RefreshAll();
             var t = new Thread(delegate()
@@ -2717,7 +2714,7 @@ namespace Riftline
                     int n = tun.AddRoutes(all);
                     Log.Write("Riftline is on: " + n + " game-server address ranges go through the adapter.");
                 }
-                catch (DllNotFoundException) { error = "wintun.dll couldn't be loaded. Keep it in the same folder as Riftline.exe."; }
+                catch (DllNotFoundException) { error = "Riftline couldn't load its network driver (wintun.dll). Download Riftline.exe again."; }
                 catch (Exception ex) { error = "Riftline couldn't turn on: " + ex.Message; }
                 if (error != null && tun != null) { try { tun.Dispose(); } catch (Exception) { } tun = null; }
                 if (error != null) Log.Write(error);
@@ -3683,6 +3680,72 @@ namespace Riftline
 
     // ------------------------------------------------------------------ icon
 
+    // Riftline.exe carries wintun.dll inside it, so it's one file to download.
+    // The first time it's needed, it's written to Program Files, where only
+    // administrators can change it (Riftline runs as administrator, so a copy
+    // anyone could swap would be a way in), checked against its SHA-256, and
+    // loaded from there before anything else can load a wintun.dll.
+    static class WintunDll
+    {
+        // Wintun 0.14.1, amd64, from www.wintun.net/builds/wintun-0.14.1.zip.
+        public const string Sha256 = "e5da8447dc2c320edc0fc52fa01885c103de8c118481f683643cacc3220dafce";
+        static readonly object gate = new object();
+        static bool loaded;
+
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        static extern IntPtr LoadLibraryExW(string path, IntPtr reserved, uint flags);
+
+        public static string Dir
+        {
+            get { return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFiles), "Riftline"); }
+        }
+
+        public static byte[] Inside(string name)
+        {
+            using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream("Riftline." + name))
+            {
+                if (s == null) return null;
+                var ms = new MemoryStream();
+                s.CopyTo(ms);
+                return ms.ToArray();
+            }
+        }
+
+        public static string Hash(byte[] data)
+        {
+            using (var sha = SHA256.Create())
+                return BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "").ToLowerInvariant();
+        }
+
+        // Ensure returns null once wintun.dll is loaded, or why it isn't.
+        public static string Ensure()
+        {
+            lock (gate)
+            {
+                if (loaded) return null;
+                try
+                {
+                    string path = Path.Combine(Dir, "wintun.dll");
+                    if (!File.Exists(path) || Hash(File.ReadAllBytes(path)) != Sha256)
+                    {
+                        byte[] dll = Inside("wintun.dll");
+                        if (dll == null || Hash(dll) != Sha256) return "this Riftline.exe doesn't carry it; download Riftline again";
+                        Directory.CreateDirectory(Dir);
+                        File.WriteAllBytes(path, dll);
+                        byte[] licence = Inside("wintun-LICENSE.txt");
+                        if (licence != null) File.WriteAllBytes(Path.Combine(Dir, "wintun-LICENSE.txt"), licence);
+                        if (Hash(File.ReadAllBytes(path)) != Sha256) return "the copy written to " + Dir + " doesn't match";
+                    }
+                    if (LoadLibraryExW(path, IntPtr.Zero, 0) == IntPtr.Zero)
+                        return "Windows wouldn't load it (error " + Marshal.GetLastWin32Error() + ")";
+                    loaded = true;
+                    return null;
+                }
+                catch (Exception ex) { return ex.Message; }
+            }
+        }
+    }
+
     static class Icons
     {
         static readonly int[] IcoSizes = { 16, 20, 24, 32, 40, 48, 64 };
@@ -3847,7 +3910,7 @@ namespace Riftline
         [DllImport("iphlpapi.dll")] public static extern int CreateUnicastIpAddressEntry(IntPtr row);
         [DllImport("kernel32.dll")] public static extern uint WaitForSingleObject(IntPtr handle, uint ms);
 
-        // ---- Wintun (wintun.dll next to the exe)
+        // ---- Wintun (loaded first by WintunDll.Ensure, from Program Files)
         [DllImport("wintun.dll", CharSet = CharSet.Unicode, SetLastError = true)]
         public static extern IntPtr WintunCreateAdapter(string name, string tunnelType, ref Guid requestedGuid);
         [DllImport("wintun.dll")] public static extern void WintunCloseAdapter(IntPtr adapter);

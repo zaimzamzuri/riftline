@@ -1,2 +1,4 @@
 windows/*.exe
+windows/wintun.dll
+windows/wintun-LICENSE.txt
 dist/
