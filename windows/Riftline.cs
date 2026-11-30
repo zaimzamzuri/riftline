@@ -39,14 +39,14 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("Riftline")]
 [assembly: AssemblyDescription("Finds a faster path to your game server")]
 [assembly: AssemblyCopyright("MIT License")]
-[assembly: AssemblyVersion("1.1.0.0")]
-[assembly: AssemblyFileVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyFileVersion("1.2.0.0")]
 
 namespace Riftline
 {
     static class Program
     {
-        public const string Version = "1.1.0";
+        public const string Version = "1.2.0";
         public const string Website = "https://github.com/zaimzamzuri/riftline";
 
         public static string Dir
@@ -398,6 +398,9 @@ namespace Riftline
         public static List<GameDef> Games = new List<GameDef>();
         public static Dictionary<string, string> LastServer = new Dictionary<string, string>();
         public static bool SendTwice, LoadTest;
+        // Sharing: the key in this PC's share code, and its port.
+        public static string ShareKey = "";
+        public static int SharePort = Wire.DefaultPort;
 
         static string FilePath { get { return Path.Combine(Dir, "settings.ini"); } }
 
@@ -455,6 +458,12 @@ namespace Riftline
                             }
                             else if (k == "sendTwice") SendTwice = v == "1";
                             else if (k == "loadTest") LoadTest = v == "1";
+                            else if (k == "shareKey") ShareKey = Regex.IsMatch(v, "^[A-Za-z0-9_-]{16,64}$") ? v : "";
+                            else if (k == "sharePort")
+                            {
+                                int p;
+                                if (int.TryParse(v, NumberStyles.None, CultureInfo.InvariantCulture, out p) && p >= 1024 && p <= 65535) SharePort = p;
+                            }
                         }
                 }
                 catch (Exception) { }
@@ -475,6 +484,8 @@ namespace Riftline
                     foreach (var kv in LastServer) sb.AppendLine("lastServer=" + kv.Key + "|" + kv.Value);
                     sb.AppendLine("sendTwice=" + (SendTwice ? "1" : "0"));
                     sb.AppendLine("loadTest=" + (LoadTest ? "1" : "0"));
+                    if (ShareKey.Length > 0) sb.AppendLine("shareKey=" + ShareKey);
+                    sb.AppendLine("sharePort=" + SharePort.ToString(CultureInfo.InvariantCulture));
                     File.WriteAllText(FilePath, sb.ToString());
                 }
                 catch (Exception) { }
@@ -2223,7 +2234,13 @@ namespace Riftline
             relayHelpLink.AutoSize = true;
             relayHelpLink.Anchor = AnchorStyles.Left;
             relayHelpLink.LinkClicked += delegate { OpenUrl(Program.Website + "#get-a-free-relay"); };
-            root.Controls.Add(MakeRow(S(10), addRelayButton, removeRelayButton, relayHelpLink));
+            var shareLink = new LinkLabel();
+            shareLink.Text = "Share my connection...";
+            shareLink.AutoSize = true;
+            shareLink.Anchor = AnchorStyles.Left;
+            shareLink.Margin = new Padding(S(14), 0, 0, 0);
+            shareLink.LinkClicked += delegate { using (var d = new ShareDialog(Font, scale)) d.ShowDialog(this); };
+            root.Controls.Add(MakeRow(S(10), addRelayButton, removeRelayButton, relayHelpLink, shareLink));
 
             twiceBox = new CheckBox();
             twiceBox.Text = "Send every packet twice (fewer lag spikes on a line that drops packets, uses twice the data)";
@@ -2410,6 +2427,7 @@ namespace Riftline
             if (watch != null) watch.Dispose();
             if (hub != null) hub.Dispose();
             if (pinger != null) pinger.Dispose();
+            Share.End();
         }
 
         // ---------------------------------------------------------- the loop
@@ -3251,6 +3269,805 @@ namespace Riftline
             else r.Self = PathStats.From(answers);
             Result = r;
             DialogResult = DialogResult.OK;
+        }
+    }
+
+    // ------------------------------------------------------------------ sharing
+
+    // A token bucket: rate a second, up to burst at once.
+    class Bucket
+    {
+        readonly double rate, burst;
+        double tokens;
+        DateTime at = DateTime.UtcNow;
+        public DateTime Used = DateTime.UtcNow;
+
+        public Bucket(double rate, double burst) { this.rate = rate; this.burst = burst; tokens = burst; }
+
+        public bool Take(double amount)
+        {
+            var now = DateTime.UtcNow;
+            tokens = Math.Min(burst, tokens + (now - at).TotalSeconds * rate);
+            at = now;
+            Used = now;
+            if (tokens < amount) return false;
+            tokens -= amount;
+            return true;
+        }
+    }
+
+    class ShareSession
+    {
+        public ulong Id;
+        public uint Ip;
+        public int Port;
+        public List<IPEndPoint> Paths = new List<IPEndPoint>();
+        public Socket Up;
+        public bool Twice;
+        public uint Seq;
+        public DateTime Last = DateTime.UtcNow;
+        public readonly Dedup Seen = new Dedup();
+        public readonly Bucket Packets = new Bucket(1500, 1500);
+        public readonly Bucket Bytes = new Bucket(1000000, 1000000);
+    }
+
+    // "Share my connection": the Riftline relay, inside the app, so a friend
+    // can use this PC as their route. It speaks exactly what relay.py speaks:
+    // only clients with the key, only public game servers on ports 1024 and
+    // up, rate-limited, so it can't be used as an open proxy.
+    class ShareServer : IDisposable
+    {
+        public const int MaxSessions = 16, PerClient = 4;
+        public const double IdleSeconds = 120;
+        // Bind is where it listens: every address (tests use 127.0.0.1).
+        public static IPAddress Bind = IPAddress.Any;
+
+        public int Port;
+        public string Key = "";
+        public long BytesIn, BytesOut;
+        public volatile bool Running;
+        public string Error;
+
+        Socket sock;
+        Thread loop;
+        readonly object gate = new object();
+        readonly Dictionary<ulong, ShareSession> sessions = new Dictionary<ulong, ShareSession>();
+        readonly Dictionary<string, Bucket> probeLimits = new Dictionary<string, Bucket>();
+        readonly Dictionary<string, Bucket> pingLimits = new Dictionary<string, Bucket>();
+
+        public int Sessions { get { lock (gate) return sessions.Count; } }
+
+        public int Friends
+        {
+            get { lock (gate) return sessions.Values.Select(s => s.Paths[0].Address.ToString()).Distinct().Count(); }
+        }
+
+        // Start listens on the port, on every address of this PC.
+        public bool Start(int port, string key)
+        {
+            Port = port;
+            Key = key;
+            try
+            {
+                sock = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                sock.Bind(new IPEndPoint(Bind, port));
+                // An ICMP "port unreachable" mustn't turn into an error on the next read.
+                sock.IOControl(-1744830452 /* SIO_UDP_CONNRESET */, new byte[] { 0 }, null);
+            }
+            catch (SocketException ex)
+            {
+                Error = ex.SocketErrorCode == SocketError.AddressAlreadyInUse
+                    ? "Port " + port + " is already in use on this PC. Pick another port."
+                    : "Couldn't listen on port " + port + ": " + ex.Message;
+                if (sock != null) sock.Close();
+                return false;
+            }
+            Running = true;
+            loop = new Thread(Loop) { IsBackground = true, Name = "share" };
+            loop.Start();
+            Log.Write("sharing on UDP " + port);
+            return true;
+        }
+
+        public void Dispose()
+        {
+            Running = false;
+            if (loop != null) loop.Join(2000);
+            lock (gate)
+            {
+                foreach (var s in sessions.Values) s.Up.Close();
+                sessions.Clear();
+            }
+            if (sock != null) sock.Close();
+            Log.Write("sharing stopped");
+        }
+
+        void Loop()
+        {
+            var buf = new byte[65535];
+            var swept = DateTime.UtcNow;
+            while (Running)
+            {
+                var read = new List<Socket> { sock };
+                lock (gate) read.AddRange(sessions.Values.Select(s => s.Up));
+                try { Socket.Select(read, null, null, 1000000); }
+                catch (Exception) { Thread.Sleep(50); continue; }
+                foreach (var r in read)
+                {
+                    if (!Running) return;
+                    if (r == sock) FromClient(buf);
+                    else
+                    {
+                        ShareSession s;
+                        lock (gate) s = sessions.Values.FirstOrDefault(x => x.Up == r);
+                        if (s != null) FromServer(s, buf);
+                    }
+                }
+                if ((DateTime.UtcNow - swept).TotalSeconds >= 5)
+                {
+                    Sweep();
+                    swept = DateTime.UtcNow;
+                }
+            }
+        }
+
+        void Send(byte[] b, int n, EndPoint to)
+        {
+            try { sock.SendTo(b, n, SocketFlags.None, to); Interlocked.Add(ref BytesOut, n); }
+            catch (Exception) { }
+        }
+
+        void Reply(byte kind, ulong sid, string text, EndPoint to)
+        {
+            byte[] t = Encoding.ASCII.GetBytes(text);
+            var b = new byte[Wire.HeaderLen + t.Length];
+            Wire.Header(b, kind, sid, 0);
+            Buffer.BlockCopy(t, 0, b, Wire.HeaderLen, t.Length);
+            Send(b, b.Length, to);
+        }
+
+        bool Allow(Dictionary<string, Bucket> limits, string ip, double rate, double burst)
+        {
+            lock (gate)
+            {
+                Bucket b;
+                if (!limits.TryGetValue(ip, out b)) limits[ip] = b = new Bucket(rate, burst);
+                return b.Take(1);
+            }
+        }
+
+        void FromClient(byte[] buf)
+        {
+            EndPoint from = new IPEndPoint(IPAddress.Any, 0);
+            int n;
+            try { n = sock.ReceiveFrom(buf, ref from); }
+            catch (Exception) { return; }
+            Interlocked.Add(ref BytesIn, n);
+            byte kind; ulong sid; uint seq;
+            if (!Wire.Parse(buf, n, out kind, out sid, out seq)) return;
+            var addr = (IPEndPoint)from;
+            if (kind == Wire.Data)
+            {
+                ShareSession s;
+                lock (gate) sessions.TryGetValue(sid, out s);
+                if (s == null || !s.Paths.Contains(addr)) return;
+                s.Last = DateTime.UtcNow;
+                int body = n - Wire.HeaderLen;
+                if (!s.Seen.Accept(seq) || !s.Packets.Take(1) || !s.Bytes.Take(body)) return;
+                try { s.Up.Send(buf, Wire.HeaderLen, body, SocketFlags.None); } catch (Exception) { }
+            }
+            else if (kind == Wire.Probe)
+            {
+                if (Allow(probeLimits, addr.Address.ToString(), 60, 120)) Send(buf, n, addr);
+            }
+            else if (kind == Wire.Open) Open(sid, buf, n, addr);
+            else if (kind == Wire.Ping) Ping(sid, buf, n, addr);
+            else if (kind == Wire.Close)
+            {
+                lock (gate)
+                {
+                    ShareSession s;
+                    if (sessions.TryGetValue(sid, out s) && s.Paths.Contains(addr)) Close(s);
+                }
+            }
+        }
+
+        // ParseTarget reads flags (or a ping count), the key, an IPv4 address and a port.
+        static bool ParseTarget(byte[] b, int n, out byte flags, out string key, out uint ip, out int port)
+        {
+            flags = 0; key = null; ip = 0; port = 0;
+            int o = Wire.HeaderLen;
+            if (n < o + 2) return false;
+            flags = b[o++];
+            int kl = b[o++];
+            if (n < o + kl + 1) return false;
+            key = Encoding.ASCII.GetString(b, o, kl);
+            o += kl;
+            int al = b[o++];
+            if (al != 4 || n < o + 4 + 2) return false;
+            ip = IP4.FromBytes(b, o);
+            o += 4;
+            port = (b[o] << 8) | b[o + 1];
+            return true;
+        }
+
+        bool KeyMatches(string key)
+        {
+            byte[] a = Encoding.ASCII.GetBytes(key ?? ""), b = Encoding.ASCII.GetBytes(Key);
+            int diff = a.Length ^ b.Length;
+            for (int i = 0; i < Math.Min(a.Length, b.Length); i++) diff |= a[i] ^ b[i];
+            return diff == 0;
+        }
+
+        void Open(ulong sid, byte[] buf, int n, IPEndPoint addr)
+        {
+            byte flags; string key; uint ip; int port;
+            if (!ParseTarget(buf, n, out flags, out key, out ip, out port)) return;
+            if (!KeyMatches(key)) { Reply(Wire.Refused, sid, "wrong key", addr); return; }
+            lock (gate)
+            {
+                ShareSession s;
+                if (sessions.TryGetValue(sid, out s))
+                {
+                    if (s.Ip != ip || s.Port != port) { Reply(Wire.Refused, sid, "a session has one game server", addr); return; }
+                    if (!s.Paths.Contains(addr))
+                    {
+                        if (s.Paths.Count >= 2) { Reply(Wire.Refused, sid, "a session has at most two paths", addr); return; }
+                        s.Paths.Add(addr);
+                    }
+                    s.Last = DateTime.UtcNow;
+                    Reply(Wire.Opened, sid, "ok", addr);
+                    return;
+                }
+                if (port < 1024) { Reply(Wire.Refused, sid, "ports below 1024 are not relayed", addr); return; }
+                if (!IP4.IsPublic(ip)) { Reply(Wire.Refused, sid, "not a public address", addr); return; }
+                int mine = sessions.Values.Count(x => x.Paths[0].Address.Equals(addr.Address));
+                if (sessions.Count >= MaxSessions || mine >= PerClient) { Reply(Wire.Refused, sid, "too many sessions", addr); return; }
+                var up = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
+                try
+                {
+                    up.IOControl(-1744830452, new byte[] { 0 }, null);
+                    up.Connect(new IPEndPoint(IP4.ToAddress(ip), port));
+                    up.Blocking = false;
+                }
+                catch (Exception ex)
+                {
+                    up.Close();
+                    Reply(Wire.Refused, sid, "can't reach the server: " + ex.Message, addr);
+                    return;
+                }
+                s = new ShareSession { Id = sid, Ip = ip, Port = port, Up = up, Twice = (flags & 1) != 0 };
+                s.Paths.Add(addr);
+                sessions[sid] = s;
+                Log.Write("share: open " + sid.ToString("x16") + " " + addr.Address + " -> " + IP4.Text(ip) + ":" + port);
+            }
+            Reply(Wire.Opened, sid, "ok", addr);
+        }
+
+        void FromServer(ShareSession s, byte[] buf)
+        {
+            int n;
+            try { n = s.Up.Receive(buf, Wire.HeaderLen, buf.Length - Wire.HeaderLen, SocketFlags.None); }
+            catch (Exception) { return; }
+            s.Seq++;
+            Wire.Header(buf, Wire.Data, s.Id, s.Seq);
+            List<IPEndPoint> paths;
+            lock (gate) paths = s.Paths.ToList();
+            foreach (var p in paths)
+            {
+                Send(buf, Wire.HeaderLen + n, p);
+                if (s.Twice) Send(buf, Wire.HeaderLen + n, p);
+            }
+        }
+
+        void Ping(ulong sid, byte[] buf, int n, IPEndPoint addr)
+        {
+            byte count; string key; uint ip; int port;
+            if (!ParseTarget(buf, n, out count, out key, out ip, out port)) return;
+            if (!KeyMatches(key) || !Allow(pingLimits, addr.Address.ToString(), 2, 6) || !IP4.IsPublic(ip)) return;
+            int c = Math.Max(1, Math.Min((int)count, 10));
+            ThreadPool.QueueUserWorkItem(_ =>
+            {
+                var rtts = new List<int>();
+                using (var p = new System.Net.NetworkInformation.Ping())
+                    for (int i = 0; i < c; i++)
+                    {
+                        try
+                        {
+                            var r = p.Send(IP4.ToAddress(ip), 1000);
+                            rtts.Add(r.Status == System.Net.NetworkInformation.IPStatus.Success ? (int)Math.Min(0xFFFE, r.RoundtripTime * 10) : 0xFFFF);
+                        }
+                        catch (Exception) { rtts.Add(0xFFFF); }
+                        Thread.Sleep(150);
+                    }
+                var b = new byte[Wire.HeaderLen + 1 + 2 * rtts.Count];
+                Wire.Header(b, Wire.PingResult, sid, 0);
+                b[Wire.HeaderLen] = (byte)rtts.Count;
+                for (int i = 0; i < rtts.Count; i++)
+                {
+                    b[Wire.HeaderLen + 1 + 2 * i] = (byte)(rtts[i] >> 8);
+                    b[Wire.HeaderLen + 2 + 2 * i] = (byte)rtts[i];
+                }
+                Send(b, b.Length, addr);
+            });
+        }
+
+        void Close(ShareSession s)
+        {
+            sessions.Remove(s.Id);
+            s.Up.Close();
+            Log.Write("share: close " + s.Id.ToString("x16"));
+        }
+
+        void Sweep()
+        {
+            lock (gate)
+            {
+                foreach (var s in sessions.Values.Where(x => (DateTime.UtcNow - x.Last).TotalSeconds > IdleSeconds).ToList()) Close(s);
+                foreach (var limits in new[] { probeLimits, pingLimits })
+                    foreach (var ip in limits.Where(kv => (DateTime.UtcNow - kv.Value.Used).TotalSeconds > 60).Select(kv => kv.Key).ToList())
+                        limits.Remove(ip);
+            }
+        }
+
+        // NewKey is a random key for the share code: 32 URL-safe characters.
+        public static string NewKey()
+        {
+            var b = new byte[24];
+            using (var rng = RandomNumberGenerator.Create()) rng.GetBytes(b);
+            return Convert.ToBase64String(b).Replace('+', '-').Replace('/', '_');
+        }
+    }
+
+    // What sharing needs from the network: the router's port opened (UPnP),
+    // Windows Firewall's permission, and the address friends will use.
+    static class ShareNet
+    {
+        public const string RuleName = "Riftline (sharing)";
+
+        // ---- Windows Firewall: an inbound rule for this program and port only.
+        public static bool AllowFirewall(int port, out string error)
+        {
+            error = null;
+            RemoveFirewall();
+            string exe = Process.GetCurrentProcess().MainModule.FileName;
+            string args = "advfirewall firewall add rule name=\"" + RuleName + "\" dir=in action=allow protocol=UDP localport=" + port +
+                " program=\"" + exe + "\" profile=any";
+            if (Netsh(args)) return true;
+            error = "Windows Firewall didn't take the rule";
+            return false;
+        }
+
+        public static void RemoveFirewall()
+        {
+            Netsh("advfirewall firewall delete rule name=\"" + RuleName + "\"");
+        }
+
+        static bool Netsh(string args)
+        {
+            try
+            {
+                var psi = new ProcessStartInfo("netsh.exe", args) { CreateNoWindow = true, UseShellExecute = false, RedirectStandardOutput = true };
+                using (var p = Process.Start(psi))
+                {
+                    p.StandardOutput.ReadToEnd();
+                    p.WaitForExit(15000);
+                    return p.ExitCode == 0;
+                }
+            }
+            catch (Exception) { return false; }
+        }
+
+        // ---- UPnP: ask the router to forward the port to this PC.
+        public class Router
+        {
+            public string ControlUrl, Service, LocalIP, ExternalIP;
+        }
+
+        // FindRouter looks for a UPnP Internet Gateway on the local network.
+        public static Router FindRouter(out string error)
+        {
+            error = null;
+            string location = null, local = null;
+            // Ask on every network adapter that has a gateway: on a PC with WSL
+            // or Hyper-V, the default one for multicast may be a virtual one.
+            string search = "M-SEARCH * HTTP/1.1\r\nHOST: 239.255.255.250:1900\r\nMAN: \"ssdp:discover\"\r\nMX: 2\r\n" +
+                "ST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\n\r\n";
+            byte[] req = Encoding.ASCII.GetBytes(search);
+            var to = new IPEndPoint(IPAddress.Parse("239.255.255.250"), 1900);
+            var locals = new List<IPAddress>();
+            try
+            {
+                foreach (var ni in NetworkInterface.GetAllNetworkInterfaces())
+                {
+                    if (ni.OperationalStatus != OperationalStatus.Up || ni.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+                    var props = ni.GetIPProperties();
+                    if (!props.GatewayAddresses.Any(g => g.Address.AddressFamily == AddressFamily.InterNetwork && !g.Address.Equals(IPAddress.Any))) continue;
+                    locals.AddRange(props.UnicastAddresses.Where(x => x.Address.AddressFamily == AddressFamily.InterNetwork).Select(x => x.Address));
+                }
+            }
+            catch (Exception) { }
+            if (locals.Count == 0) locals.Add(IPAddress.Any);
+            var clients = new List<UdpClient>();
+            try
+            {
+                foreach (var addr in locals)
+                {
+                    try
+                    {
+                        var u = new UdpClient(new IPEndPoint(addr, 0));
+                        u.Send(req, req.Length, to);
+                        u.Send(req, req.Length, to);
+                        clients.Add(u);
+                    }
+                    catch (Exception) { }
+                }
+                var deadline = DateTime.UtcNow.AddSeconds(3);
+                while (DateTime.UtcNow < deadline && location == null)
+                {
+                    var ready = clients.Select(c => c.Client).ToList();
+                    if (ready.Count == 0) break;
+                    Socket.Select(ready, null, null, 250000);
+                    foreach (var r in ready)
+                    {
+                        var buf = new byte[4096];
+                        EndPoint from = new IPEndPoint(IPAddress.Any, 0);
+                        int n;
+                        try { n = r.ReceiveFrom(buf, ref from); } catch (SocketException) { continue; }
+                        var m = Regex.Match(Encoding.ASCII.GetString(buf, 0, n), @"(?im)^location:\s*(\S+)");
+                        if (m.Success) { location = m.Groups[1].Value; break; }
+                    }
+                }
+            }
+            catch (Exception ex) { error = ex.Message; }
+            finally { foreach (var c in clients) c.Close(); }
+            if (location == null)
+            {
+                error = "No router answered: UPnP may be turned off in the router's settings";
+                return null;
+            }
+            try
+            {
+                var uri = new Uri(location);
+                // the address of this PC that reaches the router
+                using (var s = new Socket(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp))
+                {
+                    s.Connect(uri.Host, uri.Port);
+                    local = ((IPEndPoint)s.LocalEndPoint).Address.ToString();
+                }
+                string xml;
+                using (var wc = new WebClient()) xml = wc.DownloadString(uri);
+                foreach (string svc in new[] { "urn:schemas-upnp-org:service:WANIPConnection:1", "urn:schemas-upnp-org:service:WANIPConnection:2", "urn:schemas-upnp-org:service:WANPPPConnection:1" })
+                {
+                    var m = Regex.Match(xml, "<serviceType>" + Regex.Escape(svc) + @"</serviceType>[\s\S]*?<controlURL>([^<]+)</controlURL>");
+                    if (!m.Success) continue;
+                    var r = new Router { ControlUrl = new Uri(uri, m.Groups[1].Value.Trim()).ToString(), Service = svc, LocalIP = local };
+                    string reply;
+                    if (Soap(r, "GetExternalIPAddress", "", out reply))
+                    {
+                        var ip = Regex.Match(reply, @"<NewExternalIPAddress>([^<]*)<");
+                        if (ip.Success) r.ExternalIP = ip.Groups[1].Value.Trim();
+                    }
+                    return r;
+                }
+                error = "The router answered, but doesn't offer port forwarding over UPnP";
+            }
+            catch (Exception ex) { error = "The router didn't answer properly: " + ex.Message; }
+            return null;
+        }
+
+        public static bool Map(Router r, int port, out string error)
+        {
+            string reply;
+            string body = "<NewRemoteHost></NewRemoteHost><NewExternalPort>" + port + "</NewExternalPort><NewProtocol>UDP</NewProtocol>" +
+                "<NewInternalPort>" + port + "</NewInternalPort><NewInternalClient>" + r.LocalIP + "</NewInternalClient>" +
+                "<NewEnabled>1</NewEnabled><NewPortMappingDescription>Riftline</NewPortMappingDescription><NewLeaseDuration>0</NewLeaseDuration>";
+            if (Soap(r, "AddPortMapping", body, out reply)) { error = null; return true; }
+            var code = Regex.Match(reply ?? "", @"<errorDescription>([^<]*)<");
+            error = "The router refused to forward the port" + (code.Success ? " (" + code.Groups[1].Value + ")" : "");
+            return false;
+        }
+
+        public static void Unmap(Router r, int port)
+        {
+            string reply;
+            Soap(r, "DeletePortMapping", "<NewRemoteHost></NewRemoteHost><NewExternalPort>" + port + "</NewExternalPort><NewProtocol>UDP</NewProtocol>", out reply);
+        }
+
+        static bool Soap(Router r, string action, string args, out string reply)
+        {
+            reply = null;
+            string env = "<?xml version=\"1.0\"?><s:Envelope xmlns:s=\"http://schemas.xmlsoap.org/soap/envelope/\" s:encodingStyle=\"http://schemas.xmlsoap.org/soap/encoding/\">" +
+                "<s:Body><u:" + action + " xmlns:u=\"" + r.Service + "\">" + args + "</u:" + action + "></s:Body></s:Envelope>";
+            try
+            {
+                var req = (HttpWebRequest)WebRequest.Create(r.ControlUrl);
+                req.Method = "POST";
+                req.Timeout = 5000;
+                req.ContentType = "text/xml; charset=\"utf-8\"";
+                req.Headers.Add("SOAPACTION", "\"" + r.Service + "#" + action + "\"");
+                byte[] b = Encoding.UTF8.GetBytes(env);
+                using (var s = req.GetRequestStream()) s.Write(b, 0, b.Length);
+                using (var resp = (HttpWebResponse)req.GetResponse())
+                using (var rd = new StreamReader(resp.GetResponseStream())) reply = rd.ReadToEnd();
+                return true;
+            }
+            catch (WebException ex)
+            {
+                if (ex.Response != null)
+                    using (var rd = new StreamReader(ex.Response.GetResponseStream())) reply = rd.ReadToEnd();
+                return false;
+            }
+            catch (Exception) { return false; }
+        }
+
+        // ---- the address friends use: this PC's public IPv4, as STUN sees it.
+        public static string PublicIP()
+        {
+            foreach (var host in new[] { "stun.l.google.com", "stun.cloudflare.com" })
+            {
+                try
+                {
+                    var a = Dns.GetHostAddresses(host).FirstOrDefault(x => x.AddressFamily == AddressFamily.InterNetwork);
+                    if (a == null) continue;
+                    using (var u = new UdpClient(AddressFamily.InterNetwork))
+                    {
+                        u.Client.ReceiveTimeout = 2500;
+                        var tid = new byte[12];
+                        new Random().NextBytes(tid);
+                        var req = new byte[20];
+                        req[1] = 1;
+                        req[4] = 0x21; req[5] = 0x12; req[6] = 0xA4; req[7] = 0x42;
+                        Buffer.BlockCopy(tid, 0, req, 8, 12);
+                        var to = new IPEndPoint(a, host.StartsWith("stun.l.google") ? 19302 : 3478);
+                        for (int attempt = 0; attempt < 2; attempt++)
+                        {
+                            u.Send(req, req.Length, to);
+                            IPEndPoint from = null;
+                            byte[] resp;
+                            try { resp = u.Receive(ref from); } catch (SocketException) { continue; }
+                            if (resp.Length < 20 || resp[0] != 1 || resp[1] != 1) continue;
+                            int o = 20;
+                            while (o + 4 <= resp.Length)
+                            {
+                                int type = (resp[o] << 8) | resp[o + 1], len = (resp[o + 2] << 8) | resp[o + 3];
+                                if (type == 0x20 && len >= 8) return IP4.Text(IP4.FromBytes(resp, o + 8) ^ 0x2112A442);
+                                o += 4 + ((len + 3) & ~3);
+                            }
+                        }
+                    }
+                }
+                catch (Exception) { }
+            }
+            return null;
+        }
+
+        // CarrierNAT says whether the router's outside address is a shared one
+        // (CGNAT, 100.64.0.0/10) or a private one, or isn't the public address:
+        // then friends can't reach this PC, whatever the router does.
+        public static bool CarrierNAT(string routerIP, string publicIP)
+        {
+            if (string.IsNullOrEmpty(routerIP) || string.IsNullOrEmpty(publicIP)) return false;
+            IPAddress a;
+            if (!IPAddress.TryParse(routerIP, out a) || a.AddressFamily != AddressFamily.InterNetwork) return false;
+            return !IP4.IsPublic(IP4.FromAddress(a)) || routerIP != publicIP;
+        }
+    }
+
+    // Sharing lives as long as Riftline does: the window can close and open again.
+    static class Share
+    {
+        public static ShareServer Server;
+        public static ShareNet.Router Router;
+        public static bool Mapped, Firewall;
+        public static string PublicIP, RouterError, Warning;
+
+        public static bool On { get { return Server != null && Server.Running; } }
+
+        public static string Code
+        {
+            get { return PublicIP == null || Server == null ? null : "rift1:" + PublicIP + ":" + Server.Port + ":" + Server.Key; }
+        }
+
+        // Begin starts the relay, then asks Windows Firewall and the router to
+        // let friends in. Only the relay starting is required: the rest says
+        // what to do by hand if it can't be done here.
+        public static string Begin(int port)
+        {
+            if (string.IsNullOrEmpty(Settings.ShareKey))
+            {
+                Settings.ShareKey = ShareServer.NewKey();
+                Settings.Save();
+            }
+            // The firewall rule first, so Windows doesn't ask when it starts listening.
+            string err;
+            Firewall = ShareNet.AllowFirewall(port, out err);
+            var s = new ShareServer();
+            if (!s.Start(port, Settings.ShareKey))
+            {
+                if (Firewall) ShareNet.RemoveFirewall();
+                Firewall = false;
+                return s.Error;
+            }
+            Server = s;
+            Router = ShareNet.FindRouter(out RouterError);
+            Mapped = Router != null && ShareNet.Map(Router, port, out RouterError);
+            PublicIP = ShareNet.PublicIP();
+            Warning = null;
+            if (PublicIP == null)
+                Warning = "Couldn't find this PC's public address: check the internet connection.";
+            else if (Router != null && ShareNet.CarrierNAT(Router.ExternalIP, PublicIP))
+                Warning = "Your internet provider shares one public address between many homes (carrier-grade NAT, " + Router.ExternalIP +
+                          " on the router), so friends can't reach this PC directly. Ask the provider for a public IP address, or let your friend share instead.";
+            return null;
+        }
+
+        public static void End()
+        {
+            if (Server != null) Server.Dispose();
+            Server = null;
+            if (Router != null && Mapped) ShareNet.Unmap(Router, Settings.SharePort);
+            Mapped = false;
+            if (Firewall) ShareNet.RemoveFirewall();
+            Firewall = false;
+        }
+    }
+
+    class ShareDialog : Form
+    {
+        readonly float scale;
+        readonly TextBox portBox, codeBox;
+        readonly Button toggle, copy, newCode;
+        readonly Label status, users;
+        readonly System.Windows.Forms.Timer tick;
+
+        int S(int px) { return (int)Math.Round(px * scale); }
+
+        public ShareDialog(Font font, float scale)
+        {
+            this.scale = scale;
+            Font = font;
+            Text = "Share my connection";
+            AutoScaleMode = AutoScaleMode.None;
+            FormBorderStyle = FormBorderStyle.FixedDialog;
+            MaximizeBox = MinimizeBox = false;
+            ShowInTaskbar = false;
+            StartPosition = FormStartPosition.CenterParent;
+            AutoSize = true;
+            AutoSizeMode = AutoSizeMode.GrowAndShrink;
+            BackColor = SystemColors.Window;
+            int w = S(500);
+
+            var root = new TableLayoutPanel();
+            root.ColumnCount = 1;
+            root.AutoSize = true;
+            root.Padding = new Padding(S(18), S(14), S(18), S(14));
+            Label(root, "Let a friend play through your internet connection, as a relay: their game's traffic comes to this PC, then goes on to the game server. " +
+                        "Handy when you're closer to the server, or your route to it is better.", w, 0);
+            Label(root, "Only Riftline users with your code can use it, only for games (no websites, nothing on your home network), and it stops when you close Riftline.", w, S(8)).ForeColor = SystemColors.GrayText;
+
+            var portRow = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, S(12), 0, 0) };
+            portRow.Controls.Add(new Label { Text = "UDP port:", AutoSize = true, Margin = new Padding(0, S(6), S(6), 0) });
+            portBox = new TextBox { Width = S(80), Text = Settings.SharePort.ToString(CultureInfo.InvariantCulture) };
+            portRow.Controls.Add(portBox);
+            toggle = new Button { Size = new Size(S(150), S(30)), Margin = new Padding(S(12), 0, 0, 0) };
+            toggle.Click += delegate { Toggle(); };
+            portRow.Controls.Add(toggle);
+            root.Controls.Add(portRow);
+
+            status = Label(root, "", w, S(12));
+
+            Label(root, "Send your friend this code. They paste it into Riftline with Add a relay:", w, S(12));
+            var codeRow = new FlowLayoutPanel { AutoSize = true, Margin = new Padding(0, S(6), 0, 0) };
+            codeBox = new TextBox { Width = S(330), ReadOnly = true };
+            codeRow.Controls.Add(codeBox);
+            copy = new Button { Text = "Copy", Size = new Size(S(70), S(26)) };
+            copy.Click += delegate { if (codeBox.Text.Length > 0) Clipboard.SetText(codeBox.Text); };
+            codeRow.Controls.Add(copy);
+            newCode = new Button { Text = "New code", Size = new Size(S(90), S(26)) };
+            newCode.Click += delegate
+            {
+                if (MessageBox.Show(this, "A new code stops the old one working, for everyone who has it.", Text, MessageBoxButtons.OKCancel) != DialogResult.OK) return;
+                Settings.ShareKey = ShareServer.NewKey();
+                Settings.Save();
+                if (Share.On) { Share.End(); Share.Begin(Settings.SharePort); }
+                Refresh2();
+            };
+            codeRow.Controls.Add(newCode);
+            root.Controls.Add(codeRow);
+            users = Label(root, "", w, S(10));
+
+            var close = new Button { Text = "Close", Size = new Size(S(92), S(30)), DialogResult = DialogResult.Cancel };
+            var row = new FlowLayoutPanel { AutoSize = true, FlowDirection = FlowDirection.RightToLeft, MinimumSize = new Size(w, 0), Margin = new Padding(0, S(12), 0, 0) };
+            row.Controls.Add(close);
+            root.Controls.Add(row);
+            Controls.Add(root);
+            CancelButton = close;
+
+            tick = new System.Windows.Forms.Timer { Interval = 2000 };
+            tick.Tick += delegate { ShowUsers(); };
+            tick.Start();
+            FormClosed += delegate { tick.Stop(); };
+            Refresh2();
+        }
+
+        Label Label(Control parent, string text, int width, int top)
+        {
+            var l = new Label();
+            l.Text = text;
+            l.AutoSize = true;
+            l.MaximumSize = new Size(width, 0);
+            l.Margin = new Padding(0, top, 0, 0);
+            parent.Controls.Add(l);
+            return l;
+        }
+
+        void Toggle()
+        {
+            if (Share.On)
+            {
+                Share.End();
+                Refresh2();
+                return;
+            }
+            int port;
+            if (!int.TryParse(portBox.Text.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out port) || port < 1024 || port > 65535)
+            {
+                status.ForeColor = Color.FromArgb(196, 43, 28);
+                status.Text = "Pick a port from 1024 to 65535 (29870 is Riftline's usual one).";
+                return;
+            }
+            Settings.SharePort = port;
+            Settings.Save();
+            Cursor = Cursors.WaitCursor;
+            status.ForeColor = SystemColors.ControlText;
+            status.Text = "Starting, and asking the router to open the port...";
+            Refresh();
+            string err = Share.Begin(port);
+            Cursor = Cursors.Default;
+            if (err != null)
+            {
+                status.ForeColor = Color.FromArgb(196, 43, 28);
+                status.Text = err;
+                return;
+            }
+            Refresh2();
+        }
+
+        void Refresh2()
+        {
+            bool on = Share.On;
+            toggle.Text = on ? "Stop sharing" : "Start sharing";
+            portBox.Enabled = !on;
+            codeBox.Text = on && Share.Code != null ? Share.Code : "";
+            copy.Enabled = codeBox.Text.Length > 0;
+            if (!on)
+            {
+                status.ForeColor = SystemColors.GrayText;
+                status.Text = "Not sharing.";
+                users.Text = "";
+                return;
+            }
+            var lines = new List<string>();
+            lines.Add("\u2713 Listening on UDP " + Share.Server.Port + ".");
+            lines.Add(Share.Firewall ? "\u2713 Windows Firewall lets friends in (for Riftline only)." : "\u2717 Windows Firewall didn't take the rule: allow Riftline in Windows Security, Firewall, Allow an app.");
+            if (Share.Mapped) lines.Add("\u2713 Your router forwards UDP " + Share.Server.Port + " to this PC (UPnP).");
+            else lines.Add("\u2717 " + (Share.RouterError ?? "The router didn't open the port") + ". Open it by hand: in your router's settings (Port Forwarding or Virtual Server), forward UDP " +
+                           Share.Server.Port + " to " + (Share.Router != null ? Share.Router.LocalIP : "this PC's address") + ".");
+            if (Share.PublicIP != null) lines.Add("Your public address: " + Share.PublicIP + ".");
+            if (Share.Warning != null) lines.Add("\u26A0 " + Share.Warning);
+            status.ForeColor = SystemColors.ControlText;
+            status.Text = string.Join("\n", lines);
+            ShowUsers();
+        }
+
+        void ShowUsers()
+        {
+            if (!Share.On) return;
+            var s = Share.Server;
+            users.Text = s.Friends == 0 ? "No one is using it yet."
+                : s.Friends + (s.Friends == 1 ? " friend" : " friends") + " playing through you (" + s.Sessions + (s.Sessions == 1 ? " game" : " games") + "), " +
+                  (Interlocked.Read(ref s.BytesIn) + Interlocked.Read(ref s.BytesOut)) / (1024 * 1024) + " MB so far.";
         }
     }
 

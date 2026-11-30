@@ -88,6 +88,48 @@ Check "chooser switches after two" ($ch.Current -eq $relayA) ''
 $feed.Invoke($ch, @((Race (Stats @(30,30,30)) $null)))
 Check "chooser leaves a dead relay at once" ($ch.Current -eq $null) ''
 
+# Sharing: the relay inside the app, spoken to as a friend's Riftline would.
+# It listens on 127.0.0.1 here, so Windows Firewall has nothing to ask.
+$SS = T 'ShareServer'
+$SS.GetField('Bind', $bf).SetValue($null, [Net.IPAddress]::Loopback)
+$srv = [Activator]::CreateInstance($SS, $true)
+$key = 'Share_key_0123456789ab'
+$sport = 29899
+Check "sharing starts" ($SS.GetMethod('Start', $bf).Invoke($srv, @($sport, $key))) $srv.Error
+$u = New-Object Net.Sockets.UdpClient(0)
+$u.Client.ReceiveTimeout = 4000
+$to = New-Object Net.IPEndPoint([Net.IPAddress]::Loopback, $sport)
+function Ask([byte[]]$pkt) {
+  [void]$u.Send($pkt, $pkt.Length, $to)
+  $from = New-Object Net.IPEndPoint([Net.IPAddress]::Any, 0)
+  try { $resp = $u.Receive([ref]$from) } catch { return @(0, 'no answer', $null) }
+  $pa = @($resp, $resp.Length, [byte]0, [uint64]0, [uint32]0)
+  [void]$W.GetMethod('Parse', $bf).Invoke($null, $pa)
+  @($pa[2], [Text.Encoding]::ASCII.GetString($resp, 16, $resp.Length - 16), $resp)
+}
+function OpenTo([string]$k, [uint32]$ip, [int]$p, [uint64]$sid) { Ask ($W.GetMethod('Target', $bf).Invoke($null, @([byte]1, $sid, [byte]0, $k, $ip, $p))) }
+function Ip([string]$s) { $x = @($s, [uint32]0); [void]$tp.Invoke($null, $x); $x[1] }
+$r = OpenTo 'wrong_key_0123456789' (Ip '8.8.8.8') 3478 1
+Check "share: a wrong key is refused" ($r[0] -eq 3 -and $r[1] -eq 'wrong key') $r[1]
+$r = OpenTo $key (Ip '192.168.1.10') 5000 2
+Check "share: nothing on a home network" ($r[0] -eq 3 -and $r[1] -like '*public*') $r[1]
+$r = OpenTo $key (Ip '8.8.8.8') 53 3
+Check "share: no ports below 1024" ($r[0] -eq 3 -and $r[1] -like '*below 1024*') $r[1]
+# A real round trip: a STUN request to Google, through the relay, answered.
+$google = [Net.Dns]::GetHostAddresses('stun.l.google.com') | Where-Object { $_.AddressFamily -eq 'InterNetwork' } | Select-Object -First 1
+$gip = $ip4.GetMethod('FromAddress', $bf).Invoke($null, [object[]]@([Net.IPAddress]::Parse($google.ToString())))
+$r = OpenTo $key $gip 19302 42
+Check "share: a game server is opened" ($r[0] -eq 2) $r[1]
+$req = [byte[]]::new(36)
+$W.GetMethod('Header', $bf).Invoke($null, @($req, [byte]4, [uint64]42, [uint32]1))
+$req[17] = 1; $req[20] = 0x21; $req[21] = 0x12; $req[22] = 0xA4; $req[23] = 0x42
+for ($i = 24; $i -lt 36; $i++) { $req[$i] = [byte](Get-Random -Maximum 256) }
+$r = Ask $req
+Check "share: game traffic goes through and back" ($r[0] -eq 4 -and $r[2].Length -ge 36 -and $r[2][16] -eq 1 -and $r[2][17] -eq 1) ("kind {0}, {1} bytes" -f $r[0], $r[2].Length)
+Check "share: it counts its traffic" ($srv.BytesIn -gt 0 -and $srv.BytesOut -gt 0 -and $srv.Sessions -eq 1) ("in {0} out {1}" -f $srv.BytesIn, $srv.BytesOut)
+$u.Close()
+$srv.Dispose()
+
 # Riot ranges (downloads from RIPEstat into the real settings folder cache)
 $ripe = T 'Ripe'
 $pr = $ripe.GetMethod('Announced', $bf).Invoke($null, @(6507))
