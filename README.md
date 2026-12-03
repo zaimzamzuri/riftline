@@ -51,6 +51,7 @@ No server? [A friend's PC can be your relay](#on-a-friends-pc), straight from Ri
 | **Every route, timed live** | Your normal path and one through each of your relays, every few seconds. A new match takes the fastest; a match in progress keeps its path. |
 | **Only the game moves** | The game servers' address ranges go through a small network adapter (Wintun, from WireGuard). Your browser, downloads and everything else stay where they were. |
 | **It finds the server itself** | Windows' own network event log shows which server your game talks to. Nothing hooks into the game, its files or its memory. |
+| **Check my connection** | Lag that starts at home can't be fixed by any path, so Riftline checks your router, your Wi-Fi and what else is using the connection, in about 3 seconds. |
 | **Honest numbers** | When your normal path is already the best, Riftline says so and stays out of the way. No fake "boost". |
 | **Every packet twice** | Optional, for bad Wi-Fi or a lossy line: a lost packet no longer becomes a stutter. |
 | **Games** | VALORANT is built in (Riot Direct's address ranges, from RIPEstat). Add other UDP games from the games list. |
@@ -68,7 +69,7 @@ No server? [A friend's PC can be your relay](#on-a-friends-pc), straight from Ri
 
 ## Get a free relay
 
-A relay is a small program (about 15 MB of memory) on a Linux server. **Where** it is matters more than how big: put it near the game's servers, or on the far side of the congestion your provider's path runs into. A relay in the same city as the game's data center usually adds only a millisecond or two.
+A relay is a small program (about 14 MB of memory) on a Linux server. **Where** it is matters more than how big: put it near the game's servers, or on the far side of the congestion your provider's path runs into. A relay in the same city as the game's data center usually adds only a millisecond or two.
 
 **A free server.** Oracle Cloud's Always Free tier has small servers in many regions (Singapore, Tokyo, Mumbai, Frankfurt, Ashburn, São Paulo and more):
 

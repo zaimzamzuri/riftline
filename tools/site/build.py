@@ -12,7 +12,6 @@ GH = 'https://github.com/zaimzamzuri/riftline/blob/main/'
 # Things the Windows app does that the READMEs don't list one by one, in the
 # app's own words (windows/Riftline.cs). Keep them true when the app changes.
 APP = [
-    ('Check my connection', "Lag that starts at home can't be fixed by any path, so Riftline checks your router, your Wi-Fi and what else is using the connection, in about 3 seconds."),
     ('A busy-line test', 'Optional (it uses up to 300 MB, in about 15 seconds): it fills the line and measures how far your ping rises, the lag known as bufferbloat.'),
     ('It names what\'s hogging the line', 'When another program is downloading or uploading, Riftline names it (even "A Windows service (often Windows Update)") and says to pause it while you play.'),
     ('Plain verdicts', '"Your Wi-Fi is the weak spot.", "Faster through your relay: about N less.", "Steadier through your relay." or "Your normal path is already the fastest.", each with what to do next.'),
