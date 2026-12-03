@@ -1,0 +1,1752 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Built by tools/site/build.py from tools/site/template.html: edit those, not this file. -->
+<title>Riftline: lower your ping for free, a game booster you own</title>
+<meta name="description" content="Lower ping, less lag: Riftline times every route to your game's server and sends only your game through the fastest, using a relay you run. Free and open source, for Windows.">
+<link rel="canonical" href="https://zaimzamzuri.github.io/riftline/">
+<meta name="theme-color" content="#060a12">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zaimzamzuri.github.io/riftline/">
+<meta property="og:site_name" content="Riftline">
+<meta property="og:title" content="Riftline: lower your ping. Skip the scenic route.">
+<meta property="og:description" content="Every route to your game's server, timed live. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
+<meta property="og:image" content="https://zaimzamzuri.github.io/riftline/img/social.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Riftline: lower your ping. A route monitor on a dot map, the provider's amber detour against the short cyan route through your relay.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Riftline: lower your ping. Skip the scenic route.">
+<meta name="twitter:description" content="Every route to your game's server, timed live. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
+<meta name="twitter:image" content="https://zaimzamzuri.github.io/riftline/img/social.png">
+<link rel="icon" href="img/riftline.svg" type="image/svg+xml">
+<link rel="preload" href="fonts/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Riftline",
+  "description": "Lowers ping in online games such as VALORANT by timing every route to the game server and sending only the game through the fastest, using a relay you run. Free and open source, for Windows.",
+  "url": "https://zaimzamzuri.github.io/riftline/",
+  "downloadUrl": "https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe",
+  "softwareVersion": "{{VERSION}}",
+  "applicationCategory": "UtilitiesApplication",
+  "applicationSubCategory": "Game ping booster",
+  "operatingSystem": "Windows 10, Windows 11",
+  "isAccessibleForFree": true,
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "license": "https://opensource.org/licenses/MIT",
+  "codeRepository": "https://github.com/zaimzamzuri/riftline",
+  "image": "https://zaimzamzuri.github.io/riftline/img/social.png",
+  "author": { "@type": "Person", "name": "zaimzamzuri", "url": "https://github.com/zaimzamzuri" }
+}
+</script>
+<script type="application/ld+json">
+{{FAQ_JSONLD}}
+</script>
+<script>
+// Night is Riftline's own look, whatever the system's setting; Day is a choice.
+document.documentElement.classList.add('js');
+(function () { try { if (localStorage.getItem('riftline-theme') === 'light') document.documentElement.dataset.theme = 'light'; } catch (e) {} })();
+</script>
+<style>
+@font-face { font-family: "Overpass"; src: url("fonts/overpass-var.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "Overpass Mono"; src: url("fonts/overpass-mono-var.woff2") format("woff2"); font-weight: 300 700; font-display: swap; }
+
+:root {
+  --bg: #060a12; --bg2: #0b1220; --bg3: #101a2c; --line: #1b2740; --track: #24324f;
+  --ink: #e9eef7; --ink2: #c4cede; --muted: #91a0b8;
+  --route: #2fd8ea; --route-ink: #2fd8ea; --route-soft: rgba(47, 216, 234, .14);
+  --detour: #f6a623; --detour-ink: #f6a623; --detour-soft: rgba(246, 166, 35, .14);
+  --bad: #ff7b7b; --dot: #26365a;
+  --flap: #131c2e; --flap2: #0e1524; --flap-ink: #f3f6fb; --flap-hinge: #04070d;
+  --btn-ink: #041016;
+  --sans: "Overpass", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Overpass Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --r: 14px;
+  color-scheme: dark;
+}
+[data-theme="light"] {
+  --bg: #f1efe8; --bg2: #fbfaf6; --bg3: #f5f3ec; --line: #dcd6c7; --track: #c9c2b0;
+  --ink: #0e1524; --ink2: #2a3343; --muted: #535e70;
+  --route: #14b4c8; --route-ink: #006a79; --route-soft: rgba(20, 180, 200, .13);
+  --detour: #ea9614; --detour-ink: #8a4c00; --detour-soft: rgba(234, 150, 20, .15);
+  --bad: #b02222; --dot: #cbc4b2;
+  --flap: #172033; --flap2: #111827; --flap-ink: #f3f6fb; --flap-hinge: #070b13;
+  --btn-ink: #041016;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 76px; -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 17px/1.62 var(--sans); overflow-x: hidden; }
+img, svg { display: block; max-width: 100%; }
+a { color: var(--route-ink); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+b, strong { font-weight: 700; }
+code, kbd, pre, .mono { font-family: var(--mono); }
+code { font-size: .88em; background: var(--bg3); border: 1px solid var(--line); border-radius: 6px; padding: .05em .38em; overflow-wrap: anywhere; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--route); outline-offset: 3px; border-radius: 6px; }
+.vh { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: 12px; top: -60px; z-index: 50; background: var(--route); color: var(--btn-ink); padding: 8px 14px; border-radius: 8px; font-weight: 700; }
+.skip:focus { top: 12px; }
+.wrap { width: min(1200px, 100%); margin: 0 auto; padding: 0 28px; }
+h1, h2, h3, h4 { margin: 0; line-height: 1.08; font-weight: 800; letter-spacing: -.012em; }
+p { margin: 0; }
+
+/* ---------------------------------------------------------------- the split-flap */
+.flap { display: inline-flex; gap: 2px; vertical-align: middle; perspective: 300px; }
+.flap i { position: relative; display: inline-grid; place-items: center; width: .82em; height: 1.24em; border-radius: .14em; background: var(--flap); color: var(--flap-ink); font: 700 1em/1 var(--mono); font-style: normal; text-transform: uppercase; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .05), 0 1px 0 var(--flap-hinge); }
+.flap i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--flap-hinge); opacity: .9; }
+.flap i.go { animation: flip .26s cubic-bezier(.3, .7, .4, 1); }
+.flap.amber i { color: #ffc260; }
+.flap.cyan i { color: #7cf0fb; }
+.flap.dim i { color: #8d9ab0; }
+@keyframes flip { 0% { transform: rotateX(-88deg); filter: brightness(1.6); } 100% { transform: none; } }
+
+/* ---------------------------------------------------------------- buttons */
+.btn { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px; border-radius: 999px; font-weight: 800; font-size: 1rem; text-decoration: none; border: 2px solid transparent; transition: transform .15s, background .15s, border-color .15s; }
+.btn svg { width: 20px; height: 20px; flex: none; }
+.btn small { display: block; font: 600 .74rem/1.2 var(--mono); opacity: .85; letter-spacing: .02em; }
+.btn > span { display: grid; line-height: 1.15; text-align: left; }
+.btn.go { background: var(--route); color: var(--btn-ink); }
+.btn.go:hover { background: #6be6f2; transform: translateY(-1px); }
+.btn.line { border-color: var(--track); color: var(--ink); }
+.btn.line:hover { border-color: var(--route); }
+.chip { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--track); background: transparent; font-weight: 700; font-size: .92rem; color: var(--ink); }
+.chip:hover { border-color: var(--route); }
+.chip[aria-pressed="true"], .chip[aria-selected="true"], .chip.on { background: var(--route); border-color: var(--route); color: var(--btn-ink); }
+.chip:disabled { opacity: .55; cursor: default; }
+.cmd { display: flex; align-items: stretch; max-width: 100%; border: 1.5px solid var(--track); border-radius: 12px; background: var(--bg2); overflow: hidden; }
+.cmd code { flex: 1; min-width: 0; border: 0; background: none; padding: 11px 14px; font-size: .84rem; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
+.cmd code::-webkit-scrollbar { display: none; }
+.cmd code i { font-style: normal; color: var(--muted); margin-right: 8px; user-select: none; }
+.copy { flex: none; border: 0; border-left: 1.5px solid var(--track); background: transparent; padding: 0 16px; font: 700 .8rem var(--mono); color: var(--route-ink); text-transform: uppercase; letter-spacing: .06em; }
+.copy:hover { background: var(--route-soft); }
+
+/* ---------------------------------------------------------------- top bar */
+.top { position: sticky; top: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(12px) saturate(1.3); -webkit-backdrop-filter: blur(12px) saturate(1.3); border-bottom: 1px solid var(--line); }
+.top .wrap { display: flex; align-items: center; gap: 6px; height: 64px; }
+.brand { display: inline-flex; align-items: center; gap: 10px; font-weight: 900; font-size: 1.2rem; letter-spacing: -.01em; color: var(--ink); text-decoration: none; margin-right: auto; }
+.brand img { width: 32px; height: 32px; }
+.navl { display: flex; gap: 2px; margin-right: 8px; }
+.navl a { color: var(--ink2); text-decoration: none; font-weight: 600; font-size: .95rem; padding: 8px 11px; border-radius: 8px; }
+.navl a:hover { color: var(--ink); background: var(--bg3); }
+.ib { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; border: 0; background: transparent; color: var(--ink2); }
+.ib:hover { background: var(--bg3); color: var(--ink); }
+.ib svg { width: 21px; height: 21px; }
+.ib .sun { display: none; }
+[data-theme="light"] .ib .sun { display: block; }
+[data-theme="light"] .ib .moon { display: none; }
+.top .btn { min-height: 40px; padding: 0 16px; font-size: .95rem; margin-left: 6px; }
+@media (max-width: 980px) { .navl { display: none; } }
+@media (max-width: 420px) { .top .btn { padding: 0 14px; } }
+@media (max-width: 760px) { .cmd code { white-space: normal; overflow-wrap: anywhere; } }
+</style>
+<style>
+/* ---------------------------------------------------------------- hero */
+.hero { position: relative; padding: 60px 0 84px; overflow: hidden; }
+.hero::before { content: ""; position: absolute; right: -12%; top: -30%; width: 70%; height: 140%; background: radial-gradient(closest-side, var(--route-soft), transparent 70%); pointer-events: none; }
+.hero-g { position: relative; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 52px; align-items: center; }
+.tick { display: flex; flex-wrap: wrap; gap: 14px 22px; margin: 0 0 30px; }
+.tick div { display: grid; gap: 6px; }
+.tick dt { font: 600 .68rem var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.tick dd { margin: 0; font-size: 1.02rem; }
+.h1a { display: block; font-weight: 900; font-size: clamp(2.7rem, 7.2vw, 6.3rem); line-height: .9; letter-spacing: -.04em; }
+.h1b { display: block; margin-top: 18px; font-weight: 700; font-size: clamp(1.45rem, 3.1vw, 2.55rem); line-height: 1.1; letter-spacing: -.02em; color: var(--ink2); }
+.scenic { position: relative; display: inline-block; color: var(--ink); padding-bottom: .1em; }
+.scenic svg { position: absolute; left: 0; bottom: -.38em; width: 100%; height: .62em; overflow: visible; }
+.sc-d { fill: none; stroke: var(--detour); stroke-width: 3; stroke-dasharray: 5 6; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.sc-c { fill: none; stroke: var(--route); stroke-width: 4; stroke-linecap: round; vector-effect: non-scaling-stroke; stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw 1s .6s cubic-bezier(.6, 0, .2, 1) forwards; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+.lede { margin-top: 30px; font-size: 1.15rem; line-height: 1.6; color: var(--ink2); max-width: 35em; }
+.lede b { color: var(--ink); }
+.ctas { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 30px; }
+.hero-cmd { margin-top: 18px; max-width: 610px; }
+.fine { margin-top: 10px; font-size: .88rem; color: var(--muted); max-width: 36em; }
+
+.mon { margin: 0; background: var(--bg2); border: 1px solid var(--line); border-radius: 22px; overflow: hidden; box-shadow: 0 50px 90px -50px rgba(0, 0, 0, .65); }
+.mon-top { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--line); font: 600 .72rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.mon-g { margin-left: auto; }
+.ex { border: 1px solid var(--track); border-radius: 999px; padding: 2px 9px; color: var(--ink2); }
+.live { display: inline-flex; align-items: center; gap: 8px; color: var(--ink2); }
+.live::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--route); box-shadow: 0 0 0 4px var(--route-soft); animation: pulse 2s ease-in-out infinite; }
+@keyframes pulse { 50% { box-shadow: 0 0 0 7px transparent; } }
+.mon-map { position: relative; width: min(100%, 440px); aspect-ratio: 550 / 570; margin: 8px auto 4px; }
+.dots { position: absolute; inset: 0; background: var(--dot); -webkit-mask: url("img/map-sea.svg") center / 100% 100% no-repeat; mask: url("img/map-sea.svg") center / 100% 100% no-repeat; }
+.dots.wld { -webkit-mask-image: url("img/map-world.svg"); mask-image: url("img/map-world.svg"); }
+.mon-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.p-isp { fill: none; stroke: var(--detour); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 9; transition: opacity .4s; }
+.p-rift { fill: none; stroke: var(--route); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 9; opacity: .45; transition: opacity .4s; }
+.mon.on .p-isp { opacity: .3; }
+.mon.on .p-rift { opacity: 1; stroke-dasharray: none; filter: drop-shadow(0 0 6px var(--route)); }
+.pk circle { fill: var(--detour); }
+.pk-rift circle { fill: #fff; }
+.pk-rift, .mon.on .pk-isp { display: none; }
+.mon.on .pk-rift { display: inline; }
+.pin { position: absolute; transform: translate(-50%, -50%); }
+.pin i { display: block; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 5px color-mix(in srgb, var(--ink) 16%, transparent); }
+.pin.hk i { width: 12px; height: 12px; background: var(--detour); box-shadow: 0 0 0 5px var(--detour-soft); }
+.pin.sg i { position: relative; background: var(--route); box-shadow: 0 0 0 5px var(--route-soft); }
+.pin.sg i::after { content: ""; position: absolute; inset: -12px; border-radius: 50%; border: 1.5px solid var(--route); animation: ring 2.4s ease-out infinite; }
+@keyframes ring { from { transform: scale(.5); opacity: 1; } to { transform: scale(1.6); opacity: 0; } }
+.pin b { position: absolute; white-space: nowrap; font-weight: 800; font-size: .84rem; line-height: 1.15; background: color-mix(in srgb, var(--bg2) 88%, transparent); padding: 4px 8px; border-radius: 8px; }
+.pin b small { display: block; font: 600 .64rem var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin-top: 2px; }
+.pin.you b { right: 20px; bottom: 14px; text-align: right; }
+.pin.hk b { left: 18px; top: -8px; }
+.pin.sg b { left: 20px; top: 8px; }
+.mon-read { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 14px 18px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.rd { display: grid; gap: 4px; }
+.rd-l { font: 600 .7rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.rd b { display: flex; align-items: baseline; gap: 8px; }
+.rd small { font: 700 .9rem var(--mono); color: var(--muted); }
+.rd em { font-style: normal; font-size: .9rem; color: var(--ink2); }
+.flap.big { font-size: 1.7rem; }
+#mon-cap { padding: 0 18px 16px; font-size: .84rem; color: var(--muted); }
+
+.sw { display: inline-flex; align-items: center; gap: 12px; border: 0; background: none; padding: 6px 4px; font-weight: 800; font-size: 1rem; color: var(--ink); }
+.sw-t { position: relative; flex: none; width: 58px; height: 32px; border-radius: 999px; background: var(--track); transition: background .2s; }
+.sw-t span { position: absolute; top: 4px; left: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); transition: transform .2s, background .2s; }
+.sw[aria-pressed="true"] .sw-t { background: var(--route); }
+.sw[aria-pressed="true"] .sw-t span { transform: translateX(26px); background: var(--btn-ink); }
+.sw-l b { margin-left: 8px; font: 700 .8rem var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.sw .off { color: var(--detour-ink); }
+.sw .on { display: none; color: var(--route-ink); }
+.sw[aria-pressed="true"] .on { display: inline; }
+.sw[aria-pressed="true"] .off { display: none; }
+.sw.sw-s .sw-t { width: 48px; height: 26px; }
+.sw.sw-s .sw-t span { width: 18px; height: 18px; }
+.sw.sw-s[aria-pressed="true"] .sw-t span { transform: translateX(22px); }
+
+/* ---------------------------------------------------------------- the line, and its stops */
+.s > .wrap { position: relative; display: flow-root; padding-top: 112px; padding-left: 116px; }
+.s > .wrap::before, .s > .wrap::after, .end > .wrap::before, .end > .wrap::after { content: ""; position: absolute; left: 52px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--track); }
+.s > .wrap::after, .end > .wrap::after { bottom: auto; height: var(--f, 0%); background: var(--route); box-shadow: 0 0 14px var(--route-soft); }
+#what > .wrap::before, #what > .wrap::after { top: 130px; }
+#what > .wrap::after { height: max(0%, calc(var(--f, 0%) - 130px)); }
+.stn { position: absolute; left: 32px; top: 106px; z-index: 1; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--bg); border: 4px solid var(--track); font: 700 .84rem var(--mono); color: var(--muted); transition: border-color .3s, color .3s; }
+.s.past .stn { border-color: var(--route); color: var(--ink); }
+.s h2 { font-weight: 900; font-size: clamp(2.1rem, 4.5vw, 3.6rem); line-height: 1.02; letter-spacing: -.03em; max-width: 17em; }
+.lead { margin-top: 20px; font-size: 1.13rem; color: var(--ink2); max-width: 44em; }
+.lead b { color: var(--ink); }
+.anchor { position: absolute; top: 40px; }
+.js .rv { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+.js .rv.in { opacity: 1; transform: none; }
+.mono { font-family: var(--mono); }
+h3 { font-weight: 800; }
+
+/* the app's own words */
+.app-v { border-radius: 14px; border: 1px solid var(--line); border-left: 5px solid var(--muted); background: var(--bg); padding: 16px 18px; }
+.app-v.good { border-left-color: var(--route); }
+.app-v.bad { border-left-color: var(--detour); }
+.app-k { display: block; margin-bottom: 8px; font: 600 .68rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.app-h { font-weight: 800; font-size: 1.1rem; line-height: 1.3; }
+.app-a { margin-top: 6px; color: var(--ink2); font-size: .95rem; }
+.app-a.mono { font-size: .84rem; overflow-wrap: anywhere; }
+.app-v.busy .app-h::after { content: ""; display: inline-block; width: 1.2em; text-align: left; animation: ell 1s steps(4) infinite; }
+@keyframes ell { 0% { content: ""; } 25% { content: "."; } 50% { content: ".."; } 75% { content: "..."; } }
+
+/* 01 */
+.detours { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 26px 0; margin-top: 44px; }
+.dt { margin: 0; padding: 0 22px; border-left: 1px solid var(--line); }
+.dt svg { width: 100%; height: auto; }
+.dt figcaption { margin-top: 10px; font-size: .92rem; color: var(--ink2); }
+.dt figcaption b { display: block; color: var(--ink); font-size: 1.04rem; }
+.dt-n { fill: none; stroke: var(--muted); stroke-width: 4; stroke-linecap: round; }
+.dt-a { fill: none; stroke: var(--detour); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 2 8; animation: march 1.2s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -20; } }
+.dt-c { fill: none; stroke: var(--route); stroke-width: 5; stroke-linecap: round; }
+.dt-e { fill: var(--bg); stroke: var(--ink); stroke-width: 3; }
+.dt-jam { fill: var(--detour-soft); stroke: var(--detour); stroke-width: 2; }
+.dt-x { fill: var(--detour); }
+.dt-r { fill: var(--route); }
+.nots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 44px; margin-top: 48px; }
+.nots p { padding-left: 18px; border-left: 3px solid var(--route); color: var(--ink2); }
+.nots b { display: block; color: var(--ink); font-size: 1.08rem; }
+
+/* 02 */
+.who { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); margin-top: 42px; border: 1px solid var(--line); border-radius: 20px; overflow: hidden; background: var(--bg2); }
+.who-tabs { display: flex; flex-direction: column; border-right: 1px solid var(--line); }
+.who-t { text-align: left; border: 0; border-left: 4px solid transparent; border-bottom: 1px solid var(--line); background: transparent; padding: 18px 20px; font-size: 1rem; font-weight: 500; line-height: 1.3; color: var(--ink2); }
+.who-t:last-child { border-bottom: 0; }
+.who-t span { font-weight: 800; color: var(--ink); }
+.who-t:hover { background: var(--bg3); }
+.who-t[aria-selected="true"] { background: var(--bg3); border-left-color: var(--route); color: var(--ink); }
+.who-p { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 30px; padding: 32px; align-items: start; }
+.who-p[hidden] { display: none; }
+.who-p h3 { font-size: 1.45rem; line-height: 1.18; }
+.who-p > div > p { margin-top: 12px; color: var(--ink2); }
+.more { display: inline-block; margin-top: 16px; font-weight: 700; }
+.more::after { content: " \2192"; }
+
+/* 03: the departure board. It stays a dark board in daylight too. */
+.board, .term, .code-b { --ink: #eef3fa; --ink2: #c6d0e0; --muted: #96a4bc; --line: #1f2a40; --track: #2c3b59; --bg: #0a101c; --bg2: #0e1524; --bg3: #141d30; --route: #2fd8ea; --route-ink: #2fd8ea; --detour: #f6a623; --detour-ink: #f6a623; --route-soft: rgba(47, 216, 234, .14); color-scheme: dark; }
+.board { margin-top: 42px; padding: 18px; border-radius: 22px; background: var(--bg2); color: var(--ink); border: 1px solid #1a2438; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .04), 0 50px 90px -60px rgba(0, 0, 0, .8); }
+.bd-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; padding: 2px 6px 14px; font: 600 .76rem var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.bd-rn { display: inline-flex; align-items: center; gap: 10px; }
+.bd-rn .flap { font-size: 1rem; }
+.bd-grid { display: grid; gap: 6px; }
+.bd-h, .bd-row { display: grid; grid-template-columns: minmax(0, 1fr) 50px 50px 64px 80px 152px; gap: 12px; align-items: center; }
+.bd-h { padding: 0 14px 2px; font: 600 .66rem var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.bd-row { position: relative; padding: 11px 12px; border-radius: 12px; background: var(--bg3); border: 2px solid transparent; cursor: pointer; font-size: 15px; }
+.bd-row:hover { border-color: var(--track); }
+.bd-row.sel { border-color: var(--route); }
+.bd-row:focus-within { outline: 2px solid var(--route); outline-offset: 2px; }
+.bd-row input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.bd-n b { display: block; font-weight: 800; font-size: 1.02rem; line-height: 1.2; }
+.bd-n span { font-size: .84rem; color: var(--muted); }
+.bd-row .flap { font-size: 15px; }
+.board .flap i, .ab-r .flap i { background: #04070c; box-shadow: inset 0 -1px 0 rgba(255, 255, 255, .07), 0 1px 0 #000; }
+.board .flap i::after, .ab-r .flap i::after { background: #000; }
+.bd-row [data-l]::before { display: none; }
+.bd-ctl { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px 30px; margin-top: 14px; padding: 16px 18px; border-radius: 14px; background: var(--bg); }
+.bd-sl { border: 0; margin: 0; padding: 0; display: grid; gap: 8px; min-width: 0; }
+.bd-sl legend { padding: 0; margin-bottom: 6px; font-weight: 600; font-size: .95rem; color: var(--ink2); }
+.bd-sl legend b { color: var(--ink); }
+.bd-sl label, .rng { display: grid; grid-template-columns: 6.4em minmax(0, 1fr) 4.6em; align-items: center; gap: 10px; font-size: .92rem; font-weight: 600; }
+output { font: 700 .86rem var(--mono); text-align: right; }
+input[type="range"] { width: 100%; accent-color: var(--route); }
+.bd-act { display: flex; flex-wrap: wrap; gap: 8px; align-content: start; }
+.bd-pre { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 4px; font-size: .92rem; font-weight: 600; }
+select { min-width: 0; max-width: 100%; padding: 8px 10px; border-radius: 10px; border: 1.5px solid var(--track); background: var(--bg3); color: var(--ink); }
+.bd-out { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 14px; margin-top: 14px; }
+.board .app-v { background: var(--bg); }
+.bd-st { display: grid; gap: 8px; align-content: start; }
+.bd-st p { padding: 11px 14px; border-radius: 12px; background: var(--bg3); font-weight: 600; font-size: .95rem; }
+.bd-st p.hot { box-shadow: inset 4px 0 0 var(--route); }
+.bd-log { list-style: none; margin: 14px 0 0; padding: 0 6px; font: 500 .8rem/1.7 var(--mono); color: var(--muted); max-height: 8.6em; overflow: auto; }
+.bd-log li:first-child { color: var(--ink2); }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin-top: 34px; }
+.facts p { padding-top: 14px; border-top: 2px solid var(--track); color: var(--ink2); font-size: .95rem; }
+.facts b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1.04rem; }
+
+/* 04 */
+.split { margin-top: 42px; padding: 22px 24px; border-radius: 20px; background: var(--bg2); border: 1px solid var(--line); }
+.sp-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 18px; padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+#sp-say { color: var(--ink2); font-weight: 600; }
+.lanes { list-style: none; margin: 0; padding: 0; }
+.lane { display: grid; grid-template-columns: 170px minmax(0, 1fr) 140px; align-items: center; gap: 18px; padding: 13px 0; border-bottom: 1px dashed var(--line); }
+.ln-a b { display: block; font-weight: 800; line-height: 1.2; }
+.ln-a small { font-size: .82rem; color: var(--muted); }
+.ln-t { position: relative; height: 4px; border-radius: 2px; background: var(--track); overflow: hidden; }
+.ln-t i { position: absolute; top: 0; left: -14px; width: 14px; height: 4px; border-radius: 2px; background: var(--muted); animation: run 3s linear infinite; }
+.ln-t i:nth-child(2) { animation-delay: -1s; }
+.ln-t i:nth-child(3) { animation-delay: -2s; }
+@keyframes run { to { left: 100%; } }
+.lane.game .ln-t i { background: var(--detour); }
+.split.on .lane.game .ln-t { background: var(--route-soft); }
+.split.on .lane.game .ln-t i { background: var(--route); animation-duration: 1.1s; }
+.ln-d { font-weight: 700; font-size: .92rem; color: var(--ink2); }
+.split.on .lane.game .ln-d { color: var(--route-ink); }
+.sp-note { margin-top: 14px; font-size: .9rem; color: var(--muted); }
+.twice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 36px; margin-top: 28px; padding: 26px; border-radius: 20px; border: 1px solid var(--line); }
+.tw-t h3 { font-size: 1.4rem; line-height: 1.2; }
+.tw-t > p { margin-top: 10px; color: var(--ink2); font-size: .97rem; }
+.tw-c { display: grid; gap: 12px; margin-top: 18px; }
+.tw-c .rng, .tw-c label { display: grid; grid-template-columns: 11em minmax(0, 1fr) 3.6em; align-items: center; gap: 10px; font-weight: 600; font-size: .92rem; }
+.tw-strip { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; }
+.tw-strip i { aspect-ratio: 1; border-radius: 3px; background: var(--route); opacity: .85; transition: background .2s; }
+.tw-strip i.saved { background: transparent; box-shadow: inset 0 0 0 2px var(--route); }
+.tw-strip i.lost { background: var(--detour); opacity: 1; }
+.tw-n { display: flex; flex-wrap: wrap; gap: 14px 30px; margin-top: 18px; }
+.tw-n p { display: flex; align-items: center; gap: 12px; max-width: 16em; font-size: .9rem; color: var(--ink2); }
+.tw-k { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 14px; font-size: .84rem; color: var(--muted); }
+.tw-k i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: -8px; vertical-align: -1px; }
+.k-ok { background: var(--route); }
+.k-saved { box-shadow: inset 0 0 0 2px var(--route); }
+.k-lost { background: var(--detour); }
+.tw-model { margin-top: 8px; font-size: .82rem; color: var(--muted); }
+
+/* 05 */
+.line5 { position: relative; list-style: none; margin: 44px 0 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 24px; }
+.line5::before { content: ""; position: absolute; left: 22px; right: calc((100% - 96px) / 5 - 24px); top: 21px; height: 4px; border-radius: 2px; background: linear-gradient(90deg, var(--detour), var(--route) 32%); }
+.line5 li { position: relative; }
+.l5-n { position: relative; z-index: 1; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; background: var(--bg); border: 4px solid var(--route); font: 800 1rem var(--mono); }
+.line5 h3 { margin-top: 16px; font-size: 1.3rem; }
+.line5 p { margin-top: 8px; font-size: .93rem; color: var(--ink2); }
+.hdr { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 34px; margin-top: 48px; padding: 26px; border-radius: 20px; background: var(--bg2); border: 1px solid var(--line); }
+.hdr-t h3 { font-size: 1.4rem; }
+.hdr-t > p { margin-top: 10px; color: var(--ink2); font-size: .97rem; }
+.hdr-k { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 16px; }
+.hdr-k .chip { font-family: var(--mono); font-size: .8rem; min-height: 32px; padding: 0 11px; }
+.hdr-bytes { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 4px; }
+.hdr-bytes span { display: grid; justify-items: center; gap: 2px; padding: 9px 0 7px; border-radius: 8px; background: var(--bg3); border-top: 4px solid var(--fc); font: 700 .92rem var(--mono); }
+.hdr-bytes span.ch { animation: flip .3s ease; }
+.hdr-bytes i { font-style: normal; font-size: .64rem; color: var(--muted); }
+.f-m { --fc: var(--route); } .f-v { --fc: var(--muted); } .f-k { --fc: var(--detour); } .f-s { --fc: #8b97ff; } .f-q { --fc: #d38cf5; }
+.hdr-leg { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 12px; font-size: .82rem; color: var(--ink2); }
+.hdr-leg span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; background: var(--fc); }
+.hdr-d { margin-top: 14px; min-height: 4.8em; padding: 12px 14px; border-radius: 12px; background: var(--bg); border: 1px solid var(--line); font-size: .94rem; color: var(--ink2); }
+.hdr-d b { color: var(--ink); }
+.hdr-b { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+/* 06 */
+.home { display: grid; grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); gap: 28px; margin-top: 42px; }
+.hm-c { display: grid; gap: 16px; align-content: start; padding: 22px; border-radius: 20px; background: var(--bg2); border: 1px solid var(--line); }
+.hm-c .btn { justify-self: start; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.seg legend { width: 100%; margin-bottom: 6px; padding: 0; font-weight: 700; font-size: .92rem; }
+.seg label { position: relative; }
+.seg input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.seg span { display: inline-flex; align-items: center; min-height: 36px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--track); font-weight: 700; font-size: .88rem; line-height: 1.2; }
+.seg label:hover span { border-color: var(--route); }
+.seg input:checked + span { background: var(--route); border-color: var(--route); color: var(--btn-ink); }
+.seg input:focus-visible + span { outline: 2px solid var(--route); outline-offset: 2px; }
+.seg.col { flex-direction: column; }
+.seg.col span { width: 100%; border-radius: 10px; padding: 8px 14px; }
+.sel { display: grid; gap: 6px; font-size: .92rem; font-weight: 700; }
+.chk { display: flex; align-items: flex-start; gap: 10px; font-size: .92rem; font-weight: 600; }
+.chk input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--route); flex: none; }
+.rng.off span, .rng.off output { color: var(--muted); }
+.rng.off input { opacity: .4; }
+.hm-c .rng { grid-template-columns: 8.4em minmax(0, 1fr) 4.4em; }
+.hm-lines { margin: 12px 0 0; font: 500 .84rem/1.65 var(--mono); white-space: pre-wrap; color: var(--ink2); }
+.hm-lines:empty { display: none; }
+.hm-why { list-style: none; display: grid; gap: 10px; margin: 18px 0 0; padding: 0; }
+.hm-why li { padding-left: 16px; border-left: 3px solid var(--track); font-size: .93rem; color: var(--ink2); }
+.hm-why b { color: var(--ink); }
+
+/* 07 */
+.world { margin: 44px 0 0; }
+.world-map { position: relative; aspect-ratio: 1773 / 528; }
+.wpin { position: absolute; transform: translate(-50%, -50%); padding: 8px; border: 0; background: none; color: var(--ink); border-radius: 50%; }
+.wpin i { position: relative; display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--route); box-shadow: 0 0 0 4px var(--route-soft); }
+.wpin i::after { content: ""; position: absolute; inset: -9px; border-radius: 50%; border: 1.5px solid var(--route); animation: ring 2.6s ease-out infinite; animation-delay: var(--d, 0s); }
+.wpin span { position: absolute; left: 28px; top: 50%; transform: translateY(-50%); white-space: nowrap; padding: 2px 7px; border-radius: 6px; font: 700 .7rem var(--mono); letter-spacing: .08em; text-transform: uppercase; background: color-mix(in srgb, var(--bg) 80%, transparent); color: var(--ink2); }
+.wpin.l span { left: auto; right: 28px; }
+.wpin.on i { background: var(--ink); box-shadow: 0 0 0 5px var(--route); }
+.wpin.on span { color: var(--ink); background: var(--bg3); outline: 1.5px solid var(--route); }
+.world figcaption { display: flex; justify-content: space-between; gap: 8px 18px; flex-wrap: wrap; margin-top: 14px; font-size: .88rem; color: var(--muted); }
+.spawn { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, .8fr); gap: 34px; margin-top: 40px; align-items: start; }
+.term { border-radius: 16px; overflow: hidden; background: #070b13; color: var(--ink); border: 1px solid #1d2840; }
+.term-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px 8px 16px; background: #0d1422; border-bottom: 1px solid #1d2840; font: 600 .78rem var(--mono); color: var(--muted); }
+.term-b { display: flex; gap: 6px; }
+.term .chip { min-height: 30px; padding: 0 12px; font-size: .8rem; }
+.term pre { margin: 0; padding: 16px 18px; min-height: 31em; font: 500 .72rem/1.7 var(--mono); white-space: pre; overflow-x: auto; color: #d9e2f0; }
+.term .t-p { color: var(--muted); }
+.term .t-c { color: #2fd8ea; }
+.term .t-g { color: #5ee09d; }
+.term .t-b { color: #fff; font-weight: 700; }
+.spawn-t h3 { font-size: 1.4rem; line-height: 1.2; }
+.spawn-t > p { margin-top: 10px; color: var(--ink2); font-size: .97rem; }
+.ticks { list-style: none; display: grid; gap: 8px; margin: 12px 0 18px; padding: 0; }
+.ticks li { position: relative; padding-left: 26px; font-size: .95rem; color: var(--ink2); }
+.ticks li::before { content: ""; position: absolute; left: 3px; top: .5em; width: 9px; height: 9px; border-radius: 50%; border: 3px solid var(--route); }
+.cmds { margin-top: 40px; }
+.cmds h3 { font-size: 1.3rem; }
+.cmds dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 0 30px; margin: 12px 0 0; }
+.cmds dl div { padding: 12px 0; border-top: 1px solid var(--line); }
+.cmds dt code { font-size: .84rem; }
+.cmds dd { margin: 5px 0 0; font-size: .92rem; color: var(--ink2); }
+.ways { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin-top: 44px; }
+.way h3 { display: flex; align-items: center; gap: 10px; font-size: 1.22rem; }
+.wn { display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--route); font: 800 .8rem var(--mono); }
+.way ol { display: grid; gap: 6px; margin: 12px 0 0; padding-left: 20px; font-size: .95rem; color: var(--ink2); }
+.way p { margin-top: 12px; font-size: .95rem; color: var(--ink2); }
+.code { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 32px; margin-top: 48px; padding: 26px; border-radius: 20px; background: var(--bg2); border: 1px solid var(--line); }
+.code-t h3 { font-size: 1.4rem; line-height: 1.2; }
+.code-t p { margin-top: 10px; color: var(--ink2); font-size: .97rem; }
+.code-in { display: flex; gap: 8px; flex-wrap: wrap; }
+.code-in input { flex: 1 1 100%; min-width: 0; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--track); background: var(--bg); font: 600 .88rem var(--mono); color: var(--ink); }
+.code-in input:focus { outline: none; border-color: var(--route); }
+.code-out { margin-top: 16px; }
+.co-p { display: flex; flex-wrap: wrap; gap: 6px; }
+.co-p span { display: grid; gap: 4px; padding: 8px 10px; border-radius: 10px; background: var(--bg3); border-top: 4px solid var(--fc); font: 700 .86rem var(--mono); overflow-wrap: anywhere; min-width: 0; max-width: 100%; }
+.co-p small { font: 600 .66rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.co-m { margin-top: 12px; font-weight: 600; font-size: .95rem; }
+.co-m.bad { color: var(--bad); }
+
+/* 08 */
+.share { display: grid; grid-template-columns: minmax(0, .72fr) minmax(0, 1.28fr); gap: 28px; margin-top: 42px; }
+.sh-c { display: grid; gap: 18px; align-content: start; }
+.sh-port { display: grid; gap: 6px; font-weight: 700; font-size: .92rem; }
+.sh-port input { width: 9ch; padding: 9px 12px; border-radius: 10px; border: 1.5px solid var(--track); background: var(--bg2); font: 600 1rem var(--mono); }
+.sh-win { border-radius: 14px; overflow: hidden; background: var(--bg2); border: 1px solid var(--line); box-shadow: 0 40px 80px -60px rgba(0, 0, 0, .6); }
+.sh-bar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: var(--bg3); border-bottom: 1px solid var(--line); font-weight: 700; font-size: .9rem; }
+.sh-body { padding: 20px; }
+.sh-intro { color: var(--ink2); font-size: .95rem; }
+.sh-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 14px; }
+.sh-err { color: var(--bad); font-size: .9rem; font-weight: 600; }
+.sh-status { margin: 14px 0 0; padding: 12px 14px; border-radius: 10px; background: var(--bg); border: 1px solid var(--line); font: 500 .82rem/1.7 var(--mono); white-space: pre-wrap; color: var(--ink2); }
+.sh-status .v { color: var(--route-ink); }
+.sh-status .x, .sh-status .w { color: var(--detour-ink); }
+.sh-code { margin-top: 16px; }
+.sh-code > p:first-child { font-size: .93rem; margin-bottom: 8px; }
+.sh-small { margin-top: 8px; font-size: .84rem; color: var(--muted); }
+.sh-users { margin-top: 10px; font-weight: 700; font-size: .95rem; }
+.sh-rules { margin-top: 24px; padding-left: 16px; border-left: 3px solid var(--route); max-width: 56em; color: var(--ink2); }
+
+/* 09 */
+.abuse { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr); gap: 30px; margin-top: 42px; padding: 26px; border-radius: 20px; background: var(--bg2); border: 1px solid var(--line); }
+.ab-f { display: grid; gap: 16px; align-content: start; }
+.ab-f .btn { justify-self: start; }
+.ab-chk { position: relative; list-style: none; margin: 0; padding: 0; }
+.ab-chk::before { content: ""; position: absolute; left: 11px; top: 18px; bottom: 18px; width: 3px; background: var(--track); }
+.ab-chk li { position: relative; padding: 8px 0 8px 36px; font-weight: 600; font-size: .95rem; color: var(--ink2); }
+.ab-chk li::before { content: ""; position: absolute; left: 4px; top: 12px; width: 11px; height: 11px; border-radius: 50%; border: 3px solid var(--track); background: var(--bg2); }
+.ab-chk li.ck-pass::before { border-color: var(--route); background: var(--route); }
+.ab-chk li.ck-fail { color: var(--ink); }
+.ab-chk li.ck-fail::before { border-color: var(--detour); background: var(--detour); box-shadow: 0 0 0 4px var(--detour-soft); }
+.ab-chk li.ck-skip { color: var(--muted); }
+.ab-r { margin-top: 18px; padding: 16px 18px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); }
+.ab-r .flap { font-size: 1.25rem; }
+#ab-msg { margin-top: 12px; font-weight: 800; font-size: 1.05rem; }
+.ab-why { margin-top: 6px; font-size: .93rem; color: var(--ink2); }
+.rules { list-style: none; counter-reset: r; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px 34px; margin: 44px 0 0; padding: 0; }
+.rules li { counter-increment: r; position: relative; padding-top: 46px; font-size: .95rem; color: var(--ink2); }
+.rules li::before { content: counter(r); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--route); font: 800 .82rem var(--mono); color: var(--ink); }
+.rules b { display: block; margin-bottom: 4px; color: var(--ink); font-size: 1.06rem; }
+.promise { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 44px; margin-top: 40px; padding-top: 30px; border-top: 1px solid var(--line); }
+.promise p { font-size: .95rem; color: var(--ink2); }
+.promise b { color: var(--ink); }
+
+/* 10 */
+.spec { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 34px 38px; margin-top: 42px; }
+.spec div { display: grid; gap: 14px; align-content: start; padding-top: 20px; border-top: 2px solid var(--track); }
+.spec .flap { font-size: 2.1rem; justify-self: start; }
+.spec p { font-size: .95rem; color: var(--ink2); }
+.spec b { color: var(--ink); }
+
+/* 11, 12: tables */
+.vs-wrap { margin-top: 38px; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; vertical-align: top; padding: 14px 16px; border-bottom: 1px solid var(--line); }
+thead th { font: 700 .74rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+tbody th { font-weight: 700; }
+td { color: var(--ink2); }
+td b { color: var(--ink); }
+.vs .me { background: var(--route-soft); }
+.vs thead .me { color: var(--route-ink); }
+.proto { margin-top: 42px; }
+.proto h3, .tested h3, .build h3 { font-size: 1.3rem; margin-bottom: 12px; }
+.proto td:nth-child(2) { white-space: nowrap; }
+.proto tbody th { white-space: nowrap; }
+.hood2 { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); gap: 40px; margin-top: 48px; }
+.tested ul { list-style: none; display: grid; gap: 12px; margin: 0; padding: 0; }
+.tested li { position: relative; padding-left: 26px; font-size: .95rem; color: var(--ink2); }
+.tested li::before { content: ""; position: absolute; left: 3px; top: .5em; width: 9px; height: 9px; border-radius: 50%; border: 3px solid var(--route); background: var(--route); }
+.tested li.not::before { border-color: var(--detour); background: transparent; }
+.tested b, .build b { color: var(--ink); }
+.build > p { font-size: .95rem; color: var(--ink2); }
+.code-b { margin: 14px 0; padding: 14px 16px; border-radius: 12px; background: #070b13; border: 1px solid #1d2840; color: #d9e2f0; font: 500 .82rem/1.7 var(--mono); overflow-x: auto; }
+.code-b code { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
+.small { margin-top: 10px; font-size: .88rem; color: var(--muted); }
+.small b { color: var(--ink2); }
+
+/* 13 */
+.fx { margin-top: 38px; }
+.fx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-bottom: 18px; }
+.fx-s { flex: 1 1 320px; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 0 14px; border-radius: 14px; border: 1.5px solid var(--track); background: var(--bg2); }
+.fx-s:focus-within { border-color: var(--route); }
+.fx-s svg { width: 20px; height: 20px; flex: none; color: var(--muted); }
+.fx-s input { flex: 1; min-width: 0; padding: 12px 0; border: 0; background: none; outline: none; font-size: 1rem; }
+.fx-s kbd { padding: 1px 8px; border-radius: 6px; border: 1.5px solid var(--track); font: 700 .78rem var(--mono); color: var(--muted); }
+.fx-n { font: 600 .82rem var(--mono); color: var(--muted); }
+.tl { border-top: 1px solid var(--line); --lc: #2fd8ea; }
+.tl:nth-child(5n+2) { --lc: #f6a623; } .tl:nth-child(5n+3) { --lc: #a5b4fc; } .tl:nth-child(5n+4) { --lc: #6ee7b7; } .tl:nth-child(5n+5) { --lc: #f9a8d4; }
+.tl:last-child { border-bottom: 1px solid var(--line); }
+.tl summary { display: grid; grid-template-columns: 56px minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 4px; cursor: pointer; list-style: none; }
+.tl summary::-webkit-details-marker { display: none; }
+.tl summary:hover .tl-n b { color: var(--route-ink); }
+.tl-b { display: grid; place-items: center; width: 48px; height: 30px; border-radius: 999px; background: var(--lc); color: #05101a; font: 800 .84rem var(--mono); }
+.tl-n b { display: block; font-size: 1.12rem; font-weight: 800; line-height: 1.25; }
+.tl-n span { display: block; margin-top: 2px; font-size: .93rem; color: var(--ink2); }
+.tl-c { font: 800 1.15rem/1.1 var(--mono); text-align: right; }
+.tl-c small { display: block; font: 600 .64rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.tl-s { position: relative; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 30px; margin: 0 0 22px; padding: 4px 0 0 76px; }
+.tl-s::before { content: ""; position: absolute; left: 26px; top: 0; bottom: 0; width: 4px; border-radius: 2px; background: var(--lc); }
+.tl-s li { position: relative; padding-left: 18px; font-size: .93rem; color: var(--ink2); }
+.tl-s li::before { content: ""; position: absolute; left: 0; top: .48em; width: 8px; height: 8px; border-radius: 50%; border: 2px solid var(--lc); }
+.tl-s b { display: block; color: var(--ink); }
+.tl-s .vs { color: var(--muted); }
+.tl[hidden], .tl-s li[hidden] { display: none; }
+mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-shadow: 0 0 0 1px var(--route); }
+.fx-none { padding: 18px 0; color: var(--ink2); }
+
+/* 14 */
+.go3 { list-style: none; counter-reset: g; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px; margin: 44px 0 0; padding: 0; }
+.go3 li { counter-increment: g; position: relative; display: flex; flex-direction: column; gap: 12px; padding-top: 62px; }
+.go3 li::before { content: counter(g); position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%; border: 4px solid var(--route); background: var(--bg); font: 800 1rem var(--mono); }
+.go3 li::after { content: ""; position: absolute; left: 56px; right: -20px; top: 21px; height: 4px; border-radius: 2px; background: var(--track); }
+.go3 li:last-child::after { display: none; }
+.go3 h3 { font-size: 1.3rem; }
+.go3 p { font-size: .95rem; color: var(--ink2); }
+.go3 .btn { align-self: flex-start; }
+.go3 .small { margin-top: 0; color: var(--muted); }
+.go3 .cmd code { white-space: normal; overflow-wrap: anywhere; }
+
+/* 15 */
+.faq { margin-top: 34px; max-width: 900px; }
+.faq details { border-top: 1px solid var(--line); }
+.faq details:last-child { border-bottom: 1px solid var(--line); }
+.faq summary { position: relative; padding: 19px 48px 19px 0; cursor: pointer; list-style: none; font-weight: 800; font-size: 1.12rem; line-height: 1.35; }
+.faq summary::-webkit-details-marker { display: none; }
+.faq summary::after { content: ""; position: absolute; right: 10px; top: 50%; width: 12px; height: 12px; margin-top: -9px; border-radius: 50%; border: 3px solid var(--track); transition: background .2s, border-color .2s; }
+.faq details[open] summary::after { border-color: var(--route); background: var(--route); }
+.faq summary:hover { color: var(--route-ink); }
+.faq details > div { padding: 0 0 22px; max-width: 46em; color: var(--ink2); }
+
+/* the terminus */
+.end > .wrap { position: relative; padding: 112px 28px 130px 116px; }
+.end > .wrap::before, .end > .wrap::after { bottom: auto; height: 130px; }
+.end > .wrap::after { height: min(130px, var(--f, 0px)); }
+.stn.last { left: 22px; top: 124px; width: 64px; height: 64px; border: 8px solid var(--track); }
+.end.past .stn.last { border-color: var(--route); box-shadow: 0 0 0 8px var(--route-soft); }
+.end-k { font: 700 .8rem var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--route-ink); padding-top: 30px; }
+.end h2 { margin-top: 16px; font-weight: 900; font-size: clamp(2.5rem, 6.4vw, 5.6rem); line-height: .95; letter-spacing: -.04em; }
+.end h2 span { display: block; margin-top: 8px; color: var(--route-ink); font-size: .62em; letter-spacing: -.025em; }
+.end .ctas { margin-top: 34px; }
+
+/* footer */
+.foot { padding: 44px 0 34px; background: var(--bg2); border-top: 1px solid var(--line); }
+.own-more { font-size: 14px; }
+.own-more b { display: block; margin-bottom: 12px; font-weight: 800; font-size: 1rem; }
+.own-more div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); gap: 10px; }
+.own-more a { display: block; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); color: var(--ink); text-decoration: none; font-weight: 700; }
+.own-more a:hover { border-color: var(--route); }
+.own-more span { display: block; margin-top: 2px; font-size: .84rem; font-weight: 400; color: var(--muted); }
+.foot-r { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin-top: 30px; }
+.foot-r .brand { margin-right: 0; font-size: 1.05rem; }
+.foot-r .brand img { width: 28px; height: 28px; }
+.fl { display: flex; flex-wrap: wrap; gap: 4px 18px; }
+.fl a { color: var(--ink2); text-decoration: none; font-weight: 600; font-size: .92rem; }
+.fl a:hover { color: var(--ink); text-decoration: underline; }
+.legal { margin-top: 18px; max-width: 62em; font-size: .84rem; color: var(--muted); }
+
+/* ---------------------------------------------------------------- smaller screens */
+@media (max-width: 1080px) {
+  .hero-g { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .mon { max-width: 560px; }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .line5 { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .line5::before { left: 21px; right: auto; top: 10px; bottom: 10px; width: 4px; height: auto; background: linear-gradient(180deg, var(--detour), var(--route) 26%); }
+  .line5 li { padding-left: 66px; min-height: 46px; }
+  .l5-n { position: absolute; left: 0; top: 0; }
+  .line5 h3 { margin-top: 8px; }
+  .hdr, .code, .abuse, .home, .share, .spawn, .hood2 { grid-template-columns: minmax(0, 1fr); }
+  .rules { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .spec { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ways { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+}
+@media (max-width: 860px) {
+  .who { grid-template-columns: minmax(0, 1fr); }
+  .who-tabs { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--line); scrollbar-width: thin; }
+  .who-t { flex: none; width: 190px; border-left: 0; border-bottom: 4px solid transparent; padding: 14px 16px; }
+  .who-t:last-child { border-bottom: 4px solid transparent; }
+  .who-t[aria-selected="true"] { border-bottom-color: var(--route); }
+  .who-p { grid-template-columns: minmax(0, 1fr); padding: 22px; gap: 20px; }
+  .bd-h { display: none; }
+  .bd-row { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-areas: "n n s s" "p j l c"; gap: 10px 8px; font-size: 13px; }
+  .bd-row > :nth-child(2) { grid-area: n; } .bd-row > :nth-child(3) { grid-area: p; } .bd-row > :nth-child(4) { grid-area: j; } .bd-row > :nth-child(5) { grid-area: l; } .bd-row > :nth-child(6) { grid-area: c; } .bd-row > :nth-child(7) { grid-area: s; justify-self: end; }
+  .bd-row [data-l] { display: grid; gap: 3px; }
+  .bd-row [data-l]::before { display: block; content: attr(data-l); font: 600 .62rem var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+  .bd-row .flap { font-size: 13px; }
+  .bd-ctl, .bd-out { grid-template-columns: minmax(0, 1fr); }
+  .twice { grid-template-columns: minmax(0, 1fr); }
+  .lane { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "a d" "t t"; gap: 8px 12px; }
+  .ln-a { grid-area: a; } .ln-t { grid-area: t; } .ln-d { grid-area: d; text-align: right; }
+  .nots, .promise { grid-template-columns: minmax(0, 1fr); }
+  .tl-s { grid-template-columns: minmax(0, 1fr); padding-left: 64px; }
+  .go3 { grid-template-columns: minmax(0, 1fr); }
+  .go3 li::after { display: none; }
+}
+@media (max-width: 760px) {
+  .wrap { padding: 0 18px; }
+  .hero { padding: 36px 0 60px; }
+  .s > .wrap { padding-top: 80px; padding-left: 52px; }
+  .s > .wrap::before, .s > .wrap::after, .end > .wrap::before, .end > .wrap::after { left: 19px; width: 3px; }
+  #what > .wrap::before, #what > .wrap::after { top: 96px; }
+  .stn { left: 4px; top: 76px; width: 33px; height: 33px; border-width: 3px; font-size: .7rem; }
+  .end > .wrap { padding: 84px 18px 96px 52px; }
+  .end > .wrap::before, .end > .wrap::after { height: 96px; }
+  .end > .wrap::after { height: min(96px, var(--f, 0px)); }
+  .stn.last { left: 0; top: 92px; width: 42px; height: 42px; border-width: 6px; }
+  .end-k { padding-top: 12px; }
+  .mon-map { width: 100%; }
+  .pin b { font-size: .76rem; padding: 3px 6px; }
+  .mon-g { display: none; }
+  .detours { gap: 26px; }
+  .dt { padding: 0 0 0 16px; }
+  .rules, .spec { grid-template-columns: minmax(0, 1fr); }
+  .split, .twice, .hdr, .code, .abuse, .hm-c { padding: 18px 16px; }
+  .board { padding: 12px; }
+  .bd-ctl { padding: 14px; }
+  .bd-sl label, .rng, .tw-c label { grid-template-columns: 5.4em minmax(0, 1fr) 4em; }
+  .hdr-bytes { grid-template-columns: repeat(8, minmax(0, 1fr)); }
+  .wpin span { display: none; }
+  .wpin.on span { display: block; left: 50%; right: auto; top: auto; bottom: 30px; transform: translateX(-50%); }
+  .pin.you b { right: auto; left: -24px; bottom: 16px; text-align: left; }
+  th, td { padding: 11px 8px; font-size: .88rem; }
+  .proto td:nth-child(2) { white-space: normal; }
+  .tl summary { grid-template-columns: 46px minmax(0, 1fr) auto; gap: 10px; }
+  .tl-b { width: 42px; }
+  .tl-s { padding-left: 24px; }
+  .tl-s::before { left: 4px; }
+  .faq summary { font-size: 1.04rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .001s !important; animation-iteration-count: 1 !important; transition-duration: .001s !important; }
+  .pk, .ln-t i { display: none !important; }
+  .sc-c { stroke-dashoffset: 0; }
+}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+
+<nav class="top" aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="img/riftline.svg" alt="" width="32" height="32"><span>Riftline</span></a>
+    <div class="navl"><a href="#paths">Paths</a><a href="#how">How it works</a><a href="#get-a-free-relay">Relays</a><a href="#safety">Safety</a><a href="#features">Features</a><a href="#faq">FAQ</a></div>
+    <a class="ib" href="https://github.com/zaimzamzuri/riftline" aria-label="Riftline on GitHub"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56v-2c-3.2.7-3.87-1.37-3.87-1.37-.52-1.33-1.28-1.69-1.28-1.69-1.05-.71.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.42-2.7 5.39-5.26 5.68.41.36.78 1.06.78 2.14v3.17c0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg></a>
+    <button class="ib" id="theme" type="button" aria-label="Switch between night and day"><svg class="moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11Z"/></svg><svg class="sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button>
+    <a class="btn go" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe">Download</a>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap hero-g">
+    <div class="hero-t">
+      <dl class="tick" aria-label="Riftline at a glance">
+        <div><dt>Release</dt><dd><span class="flap cyan" data-flap="{{VERSION}}">{{VERSION}}</span></dd></div>
+        <div><dt>Price</dt><dd><span class="flap" data-flap="FREE">FREE</span></dd></div>
+        <div><dt>Account</dt><dd><span class="flap" data-flap="NONE">NONE</span></dd></div>
+      </dl>
+      <h1><span class="h1a">Lower your ping.</span>
+        <span class="h1b">Skip the <span class="scenic">scenic route<svg viewBox="0 0 300 44" preserveAspectRatio="none" aria-hidden="true"><path class="sc-d" d="M3 34 C 38 34, 46 4, 92 4 S 150 40, 190 24 S 262 2, 297 34"/><path class="sc-c" d="M3 34 H297" pathLength="1"/></svg></span>.</span></h1>
+      <p class="lede">Your internet provider doesn't always send your game the short way to its server. <b>Riftline</b> times every route, live, and puts only your game on the fastest one, through a relay you run. Less lag, fewer spikes, and your own numbers to prove it.</p>
+      <div class="ctas">
+        <a class="btn go" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · one file · v{{VERSION}}</small></span></a>
+        <a class="btn line" href="#get-a-free-relay">Get a free relay</a>
+      </div>
+      <div class="cmd hero-cmd"><code><i>PS&gt;</i>irm https://zaimzamzuri.github.io/riftline/win | iex</code><button class="copy" type="button" data-copy="irm https://zaimzamzuri.github.io/riftline/win | iex">Copy</button></div>
+      <p class="fine">Or install it with a Start menu entry: paste that into PowerShell. Windows 10 and 11. MIT licensed, no telemetry.</p>
+    </div>
+
+    <figure class="mon" id="mon" aria-labelledby="mon-cap">
+      <div class="mon-top"><span class="live">Route monitor</span><span class="mon-g">VALORANT · Singapore</span><span class="ex">An example</span></div>
+      <div class="mon-map">
+        <div class="dots sea" aria-hidden="true"></div>
+        <svg viewBox="0 0 550 570" aria-hidden="true">
+          <path id="p-isp" class="p-isp" d="M111.8 437.2 Q132 190 357 53.6 Q356 300 153.7 473"/>
+          <path id="p-rift" class="p-rift" d="M111.8 437.2 Q146 438 153.7 473"/>
+          <g class="pk pk-isp"><circle r="5.5"><animateMotion dur="2.8s" repeatCount="indefinite" rotate="auto"><mpath href="#p-isp"/></animateMotion></circle><circle r="5.5"><animateMotion dur="2.8s" begin="-.93s" repeatCount="indefinite"><mpath href="#p-isp"/></animateMotion></circle><circle r="5.5"><animateMotion dur="2.8s" begin="-1.86s" repeatCount="indefinite"><mpath href="#p-isp"/></animateMotion></circle></g>
+          <g class="pk pk-rift"><circle r="5.5"><animateMotion dur=".9s" repeatCount="indefinite"><mpath href="#p-rift"/></animateMotion></circle><circle r="5.5"><animateMotion dur=".9s" begin="-.45s" repeatCount="indefinite"><mpath href="#p-rift"/></animateMotion></circle></g>
+        </svg>
+        <span class="pin you" style="left:20.33%;top:76.7%"><i></i><b>Kuala Lumpur<small>You</small></b></span>
+        <span class="pin hk" style="left:64.91%;top:9.4%"><i></i><b>Hong Kong<small>The detour</small></b></span>
+        <span class="pin sg" style="left:27.95%;top:82.98%"><i></i><b>Singapore<small>Game server · your relay</small></b></span>
+      </div>
+      <div class="mon-read">
+        <div class="rd now"><span class="rd-l" id="mon-l">Your provider's route</span><b><span class="flap big amber" id="mon-ms" data-flap=" 92">92</span><small>ms</small></b><em id="mon-via">via Hong Kong</em></div>
+        <button class="sw" id="mon-sw" type="button" aria-pressed="false"><span class="sw-t" aria-hidden="true"><span></span></span><span class="sw-l">Riftline<b class="off">Off</b><b class="on">On</b></span></button>
+      </div>
+      <figcaption id="mon-cap">An example of a real problem: from Kuala Lumpur, a provider sends traffic for a Singapore server via Hong Kong, 92 ms; through a relay in Singapore, 14 ms. Riftline shows your own numbers, for your own server.</figcaption>
+    </figure>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="s" id="what" aria-labelledby="what-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">01</span>
+    <h2 id="what-h">Your provider takes the scenic route.</h2>
+    <p class="lead">Your ping depends on the path your internet provider picks, and it isn't always short. It can cross a congested exchange, take a detour through another country, or hand over to a busy network at peak hours. Paid “game boosters” fix that by sending your game through their servers. <b>Riftline does the same through a server you run</b>, often a free one, and only for the game.</p>
+    <div class="detours rv">
+      <figure class="dt"><svg viewBox="0 0 320 90" aria-hidden="true"><path class="dt-n" d="M16 60 H120"/><path class="dt-a" d="M120 60 C 138 60, 140 30, 160 30 S 182 60, 200 60"/><circle class="dt-jam" cx="160" cy="30" r="9"/><path class="dt-n" d="M200 60 H304"/><circle class="dt-e" cx="16" cy="60" r="7"/><circle class="dt-e" cx="304" cy="60" r="7"/></svg><figcaption><b>A congested exchange</b>Your packets queue where networks meet.</figcaption></figure>
+      <figure class="dt"><svg viewBox="0 0 320 90" aria-hidden="true"><path class="dt-n" d="M16 60 H70"/><path class="dt-a" d="M70 60 C 90 60, 92 10, 160 10 S 230 60, 250 60"/><path class="dt-n" d="M250 60 H304"/><circle class="dt-x" cx="160" cy="10" r="6"/><circle class="dt-e" cx="16" cy="60" r="7"/><circle class="dt-e" cx="304" cy="60" r="7"/></svg><figcaption><b>A detour abroad</b>A server next door, reached through another country.</figcaption></figure>
+      <figure class="dt"><svg viewBox="0 0 320 90" aria-hidden="true"><path class="dt-n" d="M16 60 H110"/><path class="dt-a dt-z" d="M110 60 L126 46 L142 72 L158 44 L174 74 L190 48 L210 60"/><path class="dt-n" d="M210 60 H304"/><circle class="dt-e" cx="16" cy="60" r="7"/><circle class="dt-e" cx="304" cy="60" r="7"/></svg><figcaption><b>A busy network at peak hours</b>Fine at noon, spiky at nine.</figcaption></figure>
+      <figure class="dt fix"><svg viewBox="0 0 320 90" aria-hidden="true"><path class="dt-c" d="M16 60 H304"/><circle class="dt-r" cx="160" cy="60" r="8"/><circle class="dt-e" cx="16" cy="60" r="7"/><circle class="dt-e" cx="304" cy="60" r="7"/></svg><figcaption><b>Through your relay</b>The short way, for the game only.</figcaption></figure>
+    </div>
+    <div class="nots rv">
+      <p><b>Not a VPN for everything.</b> Only your game servers' routes change. Your browser, downloads and calls stay where they were, and none of it leaves through your relay.</p>
+      <p><b>Not a game mod.</b> It reads Windows' own network log to find the server. Nothing hooks into the game, its files or its memory.</p>
+      <p><b>Not a subscription.</b> The relay is yours: a free cloud server, a friend's PC or your own machine. The code is MIT, every line public.</p>
+      <p><b>Not a fake boost.</b> When your normal path is already the best, Riftline says so and stays out of the way.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="who" aria-labelledby="who-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">02</span>
+    <h2 id="who-h">For the player whose ping is worse than it should be.</h2>
+    <p class="lead">Riftline helps when the path is the problem, and tells you plainly when it isn't. Pick the one that sounds like you: each ends with what Riftline itself shows you, in its own words.</p>
+    <div class="who rv">
+      <div class="who-tabs" role="tablist" aria-label="Who it's for">
+        <button class="who-t" role="tab" id="wt-1" aria-controls="wp-1" aria-selected="true" type="button"><span>The server is close.</span> The ping isn't.</button>
+        <button class="who-t" role="tab" id="wt-2" aria-controls="wp-2" aria-selected="false" tabindex="-1" type="button"><span>Evenings</span> are a lottery.</button>
+        <button class="who-t" role="tab" id="wt-3" aria-controls="wp-3" aria-selected="false" tabindex="-1" type="button"><span>The lag</span> starts at home.</button>
+        <button class="who-t" role="tab" id="wt-4" aria-controls="wp-4" aria-selected="false" tabindex="-1" type="button"><span>A friend</span> has the better line.</button>
+        <button class="who-t" role="tab" id="wt-5" aria-controls="wp-5" aria-selected="false" tabindex="-1" type="button"><span>You were about to pay</span> for a booster.</button>
+      </div>
+      <div class="who-p" role="tabpanel" id="wp-1" aria-labelledby="wt-1">
+        <div><h3>You live near the game's data center, yet your ping says another country.</h3><p>Somewhere on its way, your provider hands your traffic to a network far away and back. A relay in the same city as the game's servers takes the short way instead. Riftline times both paths and sends new matches through the faster one.</p><a class="more" href="#paths">Watch it choose, on the board</a></div>
+        <div class="app-v good"><span class="app-k">Riftline says, in this page's example</span><p class="app-h">Faster through Singapore relay: about 78 ms less.</p><p class="app-a">Your normal path takes a longer way to this server.</p></div>
+      </div>
+      <div class="who-p" role="tabpanel" id="wp-2" aria-labelledby="wt-2" hidden>
+        <div><h3>Fine at noon, spiky at nine.</h3><p>A busy network on your provider's path fills up at peak hours: the ping wobbles and packets go missing. Riftline keeps timing every few seconds while you play, and counts jitter and lost packets, not only ping, so a steadier path wins even when the ping is the same.</p><a class="more" href="#paths">See the score it uses</a></div>
+        <div class="app-v good"><span class="app-k">Riftline says</span><p class="app-h">Steadier through Singapore relay.</p><p class="app-a">About the same ping, but fewer lost packets and less jitter.</p></div>
+      </div>
+      <div class="who-p" role="tabpanel" id="wp-3" aria-labelledby="wt-3" hidden>
+        <div><h3>Spikes on Wi-Fi, or whenever someone starts a download.</h3><p>No route can fix lag inside your home, and Riftline won't pretend to. <b>Check my connection</b> times the link to your router and names what's using the line. On a line that drops packets, <b>Every packet twice</b> keeps a lost packet from becoming a stutter.</p><a class="more" href="#check">Run the check yourself</a></div>
+        <div class="app-v bad"><span class="app-k">Riftline says</span><p class="app-h">Your Wi-Fi is the weak spot.</p><p class="app-a">Lag starts between your PC and your router, so no other path can fix it. Use a cable, or move closer to the router.</p></div>
+      </div>
+      <div class="who-p" role="tabpanel" id="wp-4" aria-labelledby="wt-4" hidden>
+        <div><h3>No server, but a friend lives nearer the game, or on a better connection.</h3><p>Your friend opens Riftline, chooses <b>Share my connection</b>, then <b>Start sharing</b>, and sends you a code. Their PC is your relay, for games only, until they close Riftline.</p><a class="more" href="#on-a-friends-pc">Try sharing, with any router</a></div>
+        <div class="app-v good"><span class="app-k">Riftline shows your friend</span><p class="app-h">Send your friend this code. They paste it into Riftline with Add a relay:</p><p class="app-a mono">rift1:198.51.100.24:29870:k7Qm2xVd9RtA</p></div>
+      </div>
+      <div class="who-p" role="tabpanel" id="wp-5" aria-labelledby="wt-5" hidden>
+        <div><h3>A subscription promises lower ping. Find out first whether any path can beat yours.</h3><p>Put a free relay near the game's servers and look at the numbers. If a path is faster, you have it, free. If your normal path wins, Riftline says so, and you've kept a monthly fee.</p><a class="more" href="#vs">Riftline next to a paid booster</a></div>
+        <div class="app-v"><span class="app-k">Riftline says</span><p class="app-h">Your normal path is already the fastest.</p><p class="app-a">None of your relays beat it for this server, so rerouting won't help. Don't pay for a ping booster either.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="paths" aria-labelledby="paths-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">03</span>
+    <h2 id="paths-h">Every route, timed live.</h2>
+    <p class="lead">Your normal path, and one through each of your relays: ping, jitter and packet loss to the exact server you're playing on, every few seconds while the game runs. This board runs Riftline's own path chooser, rule for rule. Change the numbers and watch what it does.</p>
+    <div class="board rv" id="board">
+      <div class="bd-top"><span>Paths to the server · <span class="mono">203.0.113.45:7081</span></span><span class="bd-rn">Round <span class="flap" id="bd-round" data-flap="00">00</span></span></div>
+      <div class="bd-grid" id="bd-grid" role="radiogroup" aria-label="Paths: pick one to change its numbers"></div>
+      <div class="bd-ctl">
+        <fieldset class="bd-sl"><legend>Numbers for <b id="bd-sel">Normal path</b></legend>
+          <label><span>Ping</span><input type="range" id="bd-ping" min="1" max="200" value="92"><output id="bd-ping-o">92 ms</output></label>
+          <label><span>Jitter</span><input type="range" id="bd-jit" min="0" max="40" value="4"><output id="bd-jit-o">4 ms</output></label>
+          <label><span>Loss</span><input type="range" id="bd-loss" min="0" max="100" value="0"><output id="bd-loss-o">0%</output></label>
+        </fieldset>
+        <div class="bd-act">
+          <button class="chip on" id="bd-next" type="button">Time the paths</button>
+          <button class="chip" id="bd-auto" type="button" aria-pressed="false">Every 4 seconds</button>
+          <button class="chip" id="bd-match" type="button" aria-pressed="false">Start a match</button>
+          <label class="bd-pre"><span>Try</span><select id="bd-preset"><option value="detour">Your provider detours</option><option value="peak">Peak hours: a wobbly path</option><option value="close">Two relays neck and neck</option><option value="lossy">A relay losing packets</option><option value="best">Your normal path is fastest</option></select></label>
+        </div>
+      </div>
+      <div class="bd-out" aria-live="polite">
+        <div class="app-v" id="bd-v"><span class="app-k">Riftline says</span><p class="app-h" id="bd-vh">Timing the paths to the server...</p><p class="app-a" id="bd-va">This takes a few seconds.</p></div>
+        <div class="bd-st"><p id="bd-new">New matches use the normal path until a relay proves faster.</p><p id="bd-mt">No match yet.</p></div>
+      </div>
+      <ol class="bd-log" id="bd-log" aria-label="What the chooser did, newest first"></ol>
+    </div>
+    <div class="facts rv">
+      <p><b>One score, not just ping.</b> <span class="mono">ping + 1.5 × jitter + 8 × loss</span>. Jitter makes the game buffer and a lost packet shows up as a hitch, so both count against a path.</p>
+      <p><b>Steady, not twitchy.</b> The first choice is instant. After that a path has to win by 4 or more, twice in a row, so new matches don't flip between two close paths.</p>
+      <p><b>A match keeps its path.</b> Nothing switches mid-fight: a match stays on the path it started on. Closing Riftline during one asks first.</p>
+      <p><b>A broken relay is left out.</b> A relay that loses half its packets or more is never chosen, however low its ping.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="only-the-game" aria-labelledby="otg-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">04</span>
+    <h2 id="otg-h">Only the game moves.</h2>
+    <p class="lead">Riftline routes your game servers' address ranges through a small network adapter, Wintun, from the WireGuard project. Everything else stays exactly where it was, so nothing else slows down and nothing else goes through your relay.</p>
+    <div class="split rv" id="split">
+      <div class="sp-top"><button class="sw sw-s" id="sp-sw" type="button" aria-pressed="false"><span class="sw-t" aria-hidden="true"><span></span></span><span class="sw-l">Lower my ping</span></button><p id="sp-say">Off. Your game uses its normal path.</p></div>
+      <ul class="lanes">
+        <li class="lane game"><span class="ln-a"><b>VALORANT</b><small>the game's servers</small></span><span class="ln-t" aria-hidden="true"><i></i><i></i><i></i></span><span class="ln-d" data-off="Normal path" data-on="Your relay">Normal path</span></li>
+        <li class="lane"><span class="ln-a"><b>Voice chat</b><small>your team's call</small></span><span class="ln-t" aria-hidden="true"><i></i><i></i><i></i></span><span class="ln-d">Normal path</span></li>
+        <li class="lane"><span class="ln-a"><b>Your browser</b><small>guides, streams</small></span><span class="ln-t" aria-hidden="true"><i></i><i></i><i></i></span><span class="ln-d">Normal path</span></li>
+        <li class="lane"><span class="ln-a"><b>A download</b><small>the next big update</small></span><span class="ln-t" aria-hidden="true"><i></i><i></i><i></i></span><span class="ln-d">Normal path</span></li>
+        <li class="lane"><span class="ln-a"><b>Windows Update</b><small>in the background</small></span><span class="ln-t" aria-hidden="true"><i></i><i></i><i></i></span><span class="ln-d">Normal path</span></li>
+      </ul>
+      <p class="sp-note">The game's addresses come from Riot Direct's published ranges, fetched fresh from RIPEstat. Other UDP games: start one, get into a match or a lobby, and pick it from the programs sending game-style traffic.</p>
+    </div>
+
+    <div class="twice rv" id="twice">
+      <div class="tw-t">
+        <h3>Every packet twice, for a line that drops them.</h3>
+        <p>On shaky Wi-Fi or a lossy line, a lost packet becomes a stutter. Turn this on and each packet goes twice; the relay passes the first copy on and drops the second (it remembers the last 2,048), so the game sees each packet once. It uses twice the data, so it's off until you want it.</p>
+        <div class="tw-c">
+          <label><span>Packets your line loses</span><input type="range" id="tw-loss" min="0" max="20" value="5"><output id="tw-loss-o">5%</output></label>
+          <button class="sw sw-s" id="tw-sw" type="button" aria-pressed="false"><span class="sw-t" aria-hidden="true"><span></span></span><span class="sw-l">Send every packet twice</span></button>
+        </div>
+      </div>
+      <div class="tw-v">
+        <div class="tw-strip" id="tw-strip" aria-hidden="true"></div>
+        <div class="tw-n" aria-live="polite"><p><span class="flap big" id="tw-hitch" data-flap="  5">5</span><span>hitches in these 100 packets</span></p><p><span class="flap big dim" id="tw-data" data-flap="1X">1X</span><span>the data it uses</span></p></div>
+        <p class="tw-k"><i class="k-ok"></i> arrived <i class="k-saved"></i> saved by its copy <i class="k-lost"></i> lost: a hitch</p>
+        <p class="tw-model">The same 100 packets each time, lost at random. Real losses can come in bursts, and a burst can take both copies.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="how" aria-labelledby="how-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">05</span>
+    <h2 id="how-h">Five stations from your PC to the server.</h2>
+    <p class="lead">No hooks into the game and no magic: a log Windows already keeps, a driver from the WireGuard project, and a 16-byte header anyone can read.</p>
+    <ol class="line5 rv">
+      <li><span class="l5-n">1</span><h3>Detect</h3><p>Windows' network event log (ETW) shows which server your game talks to. Nothing touches the game, its files or its memory.</p></li>
+      <li><span class="l5-n">2</span><h3>Route</h3><p>The game's address ranges go into Riftline's Wintun adapter, so only the game's packets arrive there.</p></li>
+      <li><span class="l5-n">3</span><h3>Time</h3><p>Every few seconds, each path to that exact server: ICMP through the relay, and the relay pings the server for the far half. If the server ignores pings, the router just before it is timed instead.</p></li>
+      <li><span class="l5-n">4</span><h3>Choose</h3><p>A new connection takes the fastest path and keeps it while it lasts.</p></li>
+      <li><span class="l5-n">5</span><h3>Carry</h3><p>Through a relay, each packet gets a 16-byte header and goes over UDP. The relay sends it on from its own address; replies come back the same way.</p></li>
+    </ol>
+    <div class="hdr rv" id="hdr">
+      <div class="hdr-t">
+        <h3>The header, byte by byte.</h3>
+        <p>Every packet to and from a relay starts with these 16 bytes, all big-endian. Pick a kind of packet.</p>
+        <div class="hdr-k" role="group" aria-label="Kind of packet" id="hdr-k"></div>
+      </div>
+      <div class="hdr-v">
+        <div class="hdr-bytes" id="hdr-bytes" aria-live="polite"></div>
+        <div class="hdr-leg"><span class="f-m">"GR"</span><span class="f-v">version 1</span><span class="f-k">kind</span><span class="f-s">session, 64-bit</span><span class="f-q">sequence, 32-bit</span></div>
+        <p class="hdr-d" id="hdr-d"></p>
+        <div class="hdr-b"><button class="chip" id="hdr-next" type="button">Next packet</button><button class="chip" id="hdr-new" type="button">New session</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="check" aria-labelledby="check-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">06</span>
+    <h2 id="check-h">Some lag starts at home. It finds that too.</h2>
+    <p class="lead">No route can fix a weak Wi-Fi link or a line that's full. <b>Check my connection</b> times the link to your router and names any program hogging the line; the busy-line test (up to 300 MB) measures how far your ping rises when the line is full. Then it tells you what to do, in a sentence.</p>
+    <div class="home rv" id="home">
+      <form class="hm-c" id="hm-form" onsubmit="return false">
+        <fieldset class="seg"><legend>To your router over</legend><label><input type="radio" name="hm-link" value="wifi" checked><span>Wi-Fi</span></label><label><input type="radio" name="hm-link" value="cable"><span>A cable</span></label></fieldset>
+        <label class="rng"><span>Router ping</span><input type="range" id="hm-ping" min="1" max="40" value="4"><output id="hm-ping-o">4 ms</output></label>
+        <label class="rng"><span>Router jitter</span><input type="range" id="hm-jit" min="0" max="30" value="14"><output id="hm-jit-o">14 ms</output></label>
+        <label class="rng"><span>Lost to the router</span><input type="range" id="hm-loss" min="0" max="10" value="0"><output id="hm-loss-o">0%</output></label>
+        <label class="sel"><span>Also using the line</span><select id="hm-busy"><option value="">Nothing much</option><option value="svc">A Windows service, downloading</option><option value="br">Your browser, uploading</option></select></label>
+        <label class="chk"><input type="checkbox" id="hm-load"><span>Include a busy-line test (uses up to 300 MB)</span></label>
+        <label class="rng" id="hm-bloat-r"><span>Ping rise when full</span><input type="range" id="hm-bloat" min="0" max="150" value="60"><output id="hm-bloat-o">+60 ms</output></label>
+        <button class="btn go" id="hm-run" type="button">Check my connection</button>
+      </form>
+      <div class="hm-out">
+        <div class="app-v" id="hm-v" aria-live="polite"><span class="app-k">Your connection</span><p class="app-h" id="hm-h">Set the scene, then check.</p><p class="app-a" id="hm-a">Lag that starts at home can't be fixed by any path. This checks your router, Wi-Fi and what else is using the connection.</p><pre class="hm-lines" id="hm-lines"></pre></div>
+        <ul class="hm-why">
+          <li><b>A shaky link</b> means jitter of 10 ms or more, or any loss, to your own router.</li>
+          <li><b>A busy line</b> is when ping rises by 40 ms or more while the line is full: turn on QoS or SQM in the router.</li>
+          <li><b>All clear at home?</b> Then Riftline goes on to compare the paths to the game.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="get-a-free-relay" aria-labelledby="relay-h">
+  <span id="relay" class="anchor"></span>
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">07</span>
+    <h2 id="relay-h">Put a relay where the game is.</h2>
+    <p class="lead">A relay is a small program, about 15 MB of memory, on a Linux server. Where it is matters more than how big: near the game's servers, or on the far side of the congestion your provider's path runs into. In the same city as the game's data center, it usually adds only a millisecond or two.</p>
+    <figure class="world rv" aria-labelledby="world-cap">
+      <div class="world-map">
+        <div class="dots wld" aria-hidden="true"></div>
+        <button class="wpin" type="button" style="left:25.69%;top:27.99%" data-host="ashburn"><i></i><span>Ashburn</span></button>
+        <button class="wpin" type="button" style="left:34.26%;top:75.42%;--d:.4s" data-host="sao-paulo"><i></i><span>São Paulo</span></button>
+        <button class="wpin" type="button" style="left:49.62%;top:19.62%;--d:.8s" data-host="frankfurt"><i></i><span>Frankfurt</span></button>
+        <button class="wpin l" type="button" style="left:67.46%;top:43.13%;--d:1.2s" data-host="mumbai"><i></i><span>Mumbai</span></button>
+        <button class="wpin on" type="button" style="left:76.05%;top:56.55%;--d:1.6s" data-host="singapore" aria-pressed="true"><i></i><span>Singapore</span></button>
+        <button class="wpin" type="button" style="left:86.01%;top:30.53%;--d:2s" data-host="tokyo"><i></i><span>Tokyo</span></button>
+        <button class="wpin l" type="button" style="left:89.21%;top:83.24%;--d:2.4s" data-host="sydney"><i></i><span>Sydney</span></button>
+      </div>
+      <figcaption id="world-cap"><span>Some of the regions of Oracle Cloud's Always Free tier: small servers that cost nothing, enough for a relay. Pick one to set up below.</span><span class="mono">UDP 29870</span></figcaption>
+    </figure>
+
+    <div class="spawn rv">
+      <div class="term" aria-label="What the relay's one-line installer prints">
+        <div class="term-top"><span class="term-h" id="term-h">ubuntu@singapore</span><span class="term-b"><button class="chip" type="button" id="term-run">Install</button><button class="chip" type="button" id="term-again">Run it again</button></span></div>
+        <pre id="term" tabindex="0"></pre>
+      </div>
+      <div class="spawn-t">
+        <h3>One line, and it locks itself down.</h3>
+        <p>On any Linux server with systemd (Debian, Ubuntu, Fedora, Rocky and others), the installer:</p>
+        <ul class="ticks">
+          <li>installs Python 3 if it's missing, and checks <code>relay.py</code> against the release's <code>SHA256SUMS</code>,</li>
+          <li>makes a key only root and the relay can read,</li>
+          <li>runs it as its own user with no privileges: no capabilities, a read-only system, 128 MB of memory at most,</li>
+          <li>opens UDP 29870 in ufw, firewalld or the image's iptables rules, as on Oracle Cloud,</li>
+          <li>and prints your relay code. Run it again to update: the key stays, so your code keeps working.</li>
+        </ul>
+        <div class="cmd"><code><i>$</i>curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash</code><button class="copy" type="button" data-copy="curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash">Copy</button></div>
+      </div>
+    </div>
+
+    <div class="cmds rv">
+      <h3>Five commands to look after it.</h3>
+      <dl>
+        <div><dt><code>sudo riftline-relay code</code></dt><dd>Shows the relay code again</dd></div>
+        <div><dt><code>sudo riftline-relay status</code> / <code>logs</code></dt><dd>The service, and its recent log</dd></div>
+        <div><dt><code>sudo riftline-relay update</code></dt><dd>Updates to the latest release, keeping the key</dd></div>
+        <div><dt><code>sudo riftline-relay new-key</code></dt><dd>A new key: codes given out before stop working</dd></div>
+        <div><dt><code>sudo riftline-relay uninstall</code></dt><dd>Removes the relay, its key, its user and its firewall rule</dd></div>
+      </dl>
+    </div>
+
+    <div class="ways rv">
+      <div class="way"><h3><span class="wn">A</span>A free cloud server</h3>
+        <ol><li>Create an Always Free instance (Ubuntu) on Oracle Cloud, in the region nearest your game's servers.</li><li>In its subnet's <b>security list</b>, allow <b>UDP 29870</b> from <code>0.0.0.0/0</code>. Every cloud has a firewall like this: a security group on AWS, a VPC firewall rule on Google Cloud, a network security group on Azure.</li><li>SSH in and run the one line.</li></ol></div>
+      <div class="way"><h3><span class="wn">B</span>A friend's PC</h3>
+        <p>No server at all: a friend nearer the game, or on a better line, shares their connection from Riftline in two clicks. <a href="#on-a-friends-pc">How sharing works</a>. Friends on a Mac or Linux can run <a href="https://github.com/zaimzamzuri/riftline/blob/main/relay/README.md">relay.py</a> instead: Python 3, nothing to install.</p></div>
+      <div class="way"><h3><span class="wn">C</span>Your own server</h3>
+        <p>Running <a href="https://zaimzamzuri.github.io/project-own/">Project OWN (Open Web Node)</a>? Install <b>Riftline relay</b> from its Apps page: it runs in Docker, opens the panel's firewall and shows the code there.</p></div>
+    </div>
+
+    <div class="code rv" id="code">
+      <div class="code-t">
+        <h3>One line of text carries a whole relay.</h3>
+        <p>A relay code is <code>rift1:HOST:PORT:KEY</code>: the host is a name or an IPv4 address, the key 8 to 64 letters, digits, <code>-</code> and <code>_</code>. Codes from when Riftline was called Game Route, <code>gr1:</code>, still work. Paste one to see how Riftline reads it.</p>
+      </div>
+      <div class="code-v">
+        <label for="code-in" class="vh">A relay code</label>
+        <div class="code-in"><input id="code-in" type="text" spellcheck="false" autocomplete="off" value="rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s"><button class="chip" type="button" id="code-bad">Try a broken one</button></div>
+        <div class="code-out" id="code-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="on-a-friends-pc" aria-labelledby="share-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">08</span>
+    <h2 id="share-h">No server? Borrow a friend's connection.</h2>
+    <p class="lead">A friend closer to the game's servers, or on a better line, can be your relay straight from Riftline on their Windows PC. It lets itself through Windows Firewall for that one port, asks their router to forward it, and finds their public address. If something can't work, it says exactly what and why. Close Riftline, and the firewall rule and the forward go with it.</p>
+    <div class="share rv" id="share">
+      <div class="sh-c">
+        <fieldset class="seg col"><legend>Your friend's router</legend>
+          <label><input type="radio" name="sh-r" value="ok" checked><span>Forwards ports over UPnP</span></label>
+          <label><input type="radio" name="sh-r" value="off"><span>Has UPnP turned off</span></label>
+          <label><input type="radio" name="sh-r" value="nofwd"><span>Doesn't offer forwarding</span></label>
+          <label><input type="radio" name="sh-r" value="refuse"><span>Refuses the port</span></label>
+          <label><input type="radio" name="sh-r" value="cgnat"><span>Sits behind carrier-grade NAT</span></label>
+        </fieldset>
+        <label class="sh-port"><span>UDP port</span><input id="sh-port" type="text" inputmode="numeric" value="29870" maxlength="5"></label>
+      </div>
+      <div class="sh-win">
+        <div class="sh-bar"><img src="img/riftline.svg" alt="" width="18" height="18"><span>Share my connection</span></div>
+        <div class="sh-body">
+          <p class="sh-intro">Let a friend play through your internet connection, as a relay: their game's traffic comes to this PC, then goes on to the game server.</p>
+          <div class="sh-row"><button class="btn go" id="sh-go" type="button">Start sharing</button><p class="sh-err" id="sh-err" role="alert"></p></div>
+          <pre class="sh-status" id="sh-status" aria-live="polite">Not sharing.</pre>
+          <div class="sh-code" id="sh-code" hidden>
+            <p>Send your friend this code. They paste it into Riftline with Add a relay:</p>
+            <div class="cmd"><code id="sh-code-t"></code><button class="copy" type="button" id="sh-copy">Copy</button></div>
+            <div class="sh-row"><button class="chip" type="button" id="sh-new">New code</button><button class="chip" type="button" id="sh-join">A friend joins</button></div>
+            <p class="sh-small">A new code stops the old one working, for everyone who has it.</p>
+            <p class="sh-users" id="sh-users">No one is using it yet.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <p class="sh-rules rv">The relay inside Riftline speaks exactly what the server relay speaks, with the same rules: only Riftline users with your code, only public game servers on ports from 1024 up, nothing on your home network, one game server per session and two paths at most. At most 16 sessions, 4 from one player; quiet ones close after two minutes.</p>
+  </div>
+</section>
+
+<section class="s" id="safety" aria-labelledby="safety-h">
+  <span id="security" class="anchor"></span>
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">09</span>
+    <h2 id="safety-h">Six rules the relay never breaks.</h2>
+    <p class="lead">A relay that carried anything for anyone would be trouble. This one carries one thing, your game, and the rules are in the relay itself, checked on every session it opens. Try to misuse it: these are its real answers, in the order it checks.</p>
+    <div class="abuse rv" id="abuse">
+      <form class="ab-f" onsubmit="return false">
+        <fieldset class="seg"><legend>The key</legend><label><input type="radio" name="ab-key" value="ok" checked><span>The right key</span></label><label><input type="radio" name="ab-key" value="bad"><span>A guess</span></label></fieldset>
+        <fieldset class="seg"><legend>The session</legend><label><input type="radio" name="ab-ses" value="new" checked><span>A new one</span></label><label><input type="radio" name="ab-ses" value="srv"><span>Mine, another server</span></label><label><input type="radio" name="ab-ses" value="path"><span>Mine, a third path</span></label></fieldset>
+        <fieldset class="seg"><legend>Send it to</legend><label><input type="radio" name="ab-to" value="game" checked><span>A game server</span></label><label><input type="radio" name="ab-to" value="lan"><span>The relay's own network</span></label><label><input type="radio" name="ab-to" value="self"><span>The relay itself</span></label></fieldset>
+        <fieldset class="seg"><legend>On port</legend><label><input type="radio" name="ab-port" value="7081" checked><span>7081 game</span></label><label><input type="radio" name="ab-port" value="53"><span>53 DNS</span></label><label><input type="radio" name="ab-port" value="443"><span>443 web</span></label><label><input type="radio" name="ab-port" value="25"><span>25 mail</span></label></fieldset>
+        <fieldset class="seg"><legend>Sessions already open</legend><label><input type="radio" name="ab-n" value="few" checked><span>A few</span></label><label><input type="radio" name="ab-n" value="full"><span>64, the most</span></label></fieldset>
+        <button class="btn go" id="ab-go" type="button">Send OPEN</button>
+      </form>
+      <div class="ab-out" aria-live="polite">
+        <ol class="ab-chk" id="ab-chk">
+          <li data-c="key">The key</li><li data-c="ses">The session's server and paths</li><li data-c="port">Port 1024 or higher</li><li data-c="pub">A public address</li><li data-c="cap">Room for one more session</li>
+        </ol>
+        <div class="ab-r" id="ab-r"><span class="flap big" id="ab-kind" data-flap="--------">--------</span><p id="ab-msg">Build a request and send it.</p><p class="ab-why" id="ab-why"></p></div>
+      </div>
+    </div>
+    <ol class="rules rv">
+      <li><b>No key, no entry.</b> Every session needs the relay's key, which only its code carries. A wrong key gets a refusal and nothing else; a new key cuts everyone off at once.</li>
+      <li><b>Public addresses only.</b> Nothing inside the server's own network, nor the server itself, can be reached through it.</li>
+      <li><b>Ports 1024 and up.</b> Games, not mail, DNS or websites.</li>
+      <li><b>One game server per session.</b> On two paths at most, for a backup connection. A stranger can't use someone else's session.</li>
+      <li><b>Rate-limited.</b> 1,500 packets and 1 MB a second per session, plenty for any game; 64 sessions at most, 8 from one player.</li>
+      <li><b>No privileges, no logs of your traffic.</b> It runs as its own user with no privileges, and logs sessions opening and closing, never what's in them.</li>
+    </ol>
+    <div class="promise rv">
+      <p><b>On your PC.</b> Only the routes to your game's servers change, only while Riftline is on. Turning it off, or closing it, puts every route back. The game and its anti-cheat are never touched.</p>
+      <p><b>In your downloads.</b> Every release is built in the open by GitHub Actions with a <code>SHA256SUMS</code> list, which both one-line installers check. Its network driver is written where only administrators can change it and checked before it loads.</p>
+      <p><b>About you.</b> No account, no telemetry, and no servers in the middle but your own.</p>
+      <p><b>Your account.</b> Riftline works on the network path alone, as other ping tools do. Each game's rules are its own, though, and no tool can promise what an anti-cheat decides.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="light" aria-labelledby="light-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">10</span>
+    <h2 id="light-h">Small enough to forget it's there.</h2>
+    <p class="lead">One file on your PC, one Python file on the server, and nothing in the middle but machines you chose. Every number here comes from Riftline's own code and docs.</p>
+    <div class="spec rv">
+      <div><span class="flap big cyan" data-flap="1">1</span><p><b>file on your PC.</b> Riftline.exe, with its network driver inside. Nothing to unzip, nothing to keep beside it.</p></div>
+      <div><span class="flap big cyan" data-flap="1">1</span><p><b>Python file on the server.</b> Standard library only, Python 3.7 or newer. Nothing else to install.</p></div>
+      <div><span class="flap big" data-flap="15MB">15MB</span><p><b>of memory, about,</b> for a relay. Its service caps it at 128 MB.</p></div>
+      <div><span class="flap big" data-flap="1-2MS">1-2MS</span><p><b>added, usually,</b> by a relay in the same city as the game's data center.</p></div>
+      <div><span class="flap big" data-flap="0">0</span><p><b>other apps rerouted.</b> Only the game's address ranges go through the adapter.</p></div>
+      <div><span class="flap big" data-flap="0">0</span><p><b>SDKs to build it.</b> The C# compiler that ships with every Windows 10 and 11 does it.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="vs" aria-labelledby="vs-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">11</span>
+    <h2 id="vs-h">Same idea as a paid booster. Different deal.</h2>
+    <p class="lead">A subscription booster sends your game through its servers. Riftline sends it through yours. Here is the honest difference, including the part where they win.</p>
+    <div class="vs-wrap rv">
+      <table class="vs">
+        <thead><tr><th scope="col"><span class="vh">What</span></th><th scope="col" class="me">Riftline</th><th scope="col">A typical subscription booster</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Price</th><td class="me"><b>Free</b></td><td>Monthly subscription</td></tr>
+          <tr><th scope="row">Whose servers</th><td class="me"><b>Yours</b>, often a free one</td><td>Theirs</td></tr>
+          <tr><th scope="row">Account</th><td class="me"><b>None</b></td><td>Required</td></tr>
+          <tr><th scope="row">Source code</th><td class="me"><b>Open, MIT</b></td><td>Closed</td></tr>
+          <tr><th scope="row">Locations</th><td class="me">Wherever you run a relay</td><td><b>Many, ready-made</b></td></tr>
+          <tr><th scope="row">Setup</th><td class="me">Two lines, once</td><td>Sign in and go</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="hood" aria-labelledby="hood-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">12</span>
+    <h2 id="hood-h">Under the hood, all of it public.</h2>
+    <p class="lead">The relay is <a href="https://github.com/zaimzamzuri/riftline/blob/main/relay/relay.py">one Python file</a>; the Windows app is <a href="https://github.com/zaimzamzuri/riftline/blob/main/windows/Riftline.cs">one C# file</a>. The protocol fits in a table, and every part is tested on every change.</p>
+    <div class="proto rv">
+      <h3>Eight kinds of packet.</h3>
+      <table>
+        <thead><tr><th scope="col">Kind</th><th scope="col">Direction</th><th scope="col">What it is</th></tr></thead>
+        <tbody>
+          <tr><th scope="row"><span class="mono">1</span> OPEN</th><td>to the relay</td><td>Open a session: flags (bit 0: send every reply twice), the key's length and the key, the game server's address (4 or 16 bytes, after its length) and port</td></tr>
+          <tr><th scope="row"><span class="mono">2</span> OPENED</th><td>from the relay</td><td>The session is open</td></tr>
+          <tr><th scope="row"><span class="mono">3</span> REFUSED</th><td>from the relay</td><td>Why not, in plain text: a wrong key, a private address, a low port, too many sessions</td></tr>
+          <tr><th scope="row"><span class="mono">4</span> DATA</th><td>both ways</td><td>One of the game's packets. The relay drops copies of a packet it has already passed on (a window of 2,048), so a player can send each one twice on bad connections</td></tr>
+          <tr><th scope="row"><span class="mono">5</span> PROBE</th><td>both ways</td><td>Echoed back as it is, to measure the path</td></tr>
+          <tr><th scope="row"><span class="mono">6</span> PING</th><td>to the relay</td><td>Ping this address: the same body as OPEN, with the count in place of the flags</td></tr>
+          <tr><th scope="row"><span class="mono">7</span> PING_RESULT</th><td>from the relay</td><td>The count, then each round trip in tenths of a millisecond (65535 if lost)</td></tr>
+          <tr><th scope="row"><span class="mono">8</span> CLOSE</th><td>to the relay</td><td>Close the session. Quiet sessions close by themselves after a minute</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="hood2 rv">
+      <div class="tested">
+        <h3>Tested on every change.</h3>
+        <ul>
+          <li><b>The Windows app:</b> its unit tests (the driver inside it, relay codes, the wire format, packet de-duplication, address ranges, path statistics and the path chooser, VALORANT's ranges, and the built-in relay spoken to as a friend's Riftline would), in CI.</li>
+          <li><b>The Windows installer:</b> installing to Program Files, the permission step, an update, a tampered download refused, and removal from Settings, as administrator.</li>
+          <li><b>The relay:</b> its protocol test (refusals, real traffic to Google's STUN server and back, packets sent twice arriving once, strangers kept out), with the newest Python and with Python 3.7.</li>
+          <li><b>The relay installer:</b> on fresh Debian 12 and 13 and Ubuntu 22.04 and 24.04, and as the Project OWN app on a real 1 GB Oracle Cloud server.</li>
+          <li class="not"><b>Not yet tested:</b> a whole match played through a relay across the internet. Riftline is a beta: if you try it, an <a href="https://github.com/zaimzamzuri/riftline/issues">issue</a> with your game, region and ping before and after helps a lot.</li>
+        </ul>
+      </div>
+      <div class="build">
+        <h3>Build it yourself.</h3>
+        <p>No SDK and no Visual Studio: <code>build.bat</code> uses the C# compiler in .NET Framework 4, which every Windows 10 and 11 has. It fetches <code>wintun.dll</code> 0.14.1 once, checks its SHA-256, and builds it into Riftline.exe.</p>
+        <pre class="code-b"><code>windows\build.bat
+powershell -File windows\tests.ps1 windows\Riftline.exe
+powershell -File install\package.ps1</code></pre>
+        <p class="small">The relay runs by hand anywhere, too: <code>python3 relay.py --new-key &gt; relay.key</code>, then <code>python3 relay.py --key-file relay.key</code>. Options: <code>--port</code>, <code>--listen</code>, <code>--max-sessions</code> (64), <code>--per-client</code> (8), <code>--idle</code> (60 seconds). Relay {{RELAY_VERSION}}.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="features" aria-labelledby="features-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">13</span>
+    <h2 id="features-h">All {{FEATURE_COUNT}} features, line by line.</h2>
+    <p class="lead">Every stop on every line, from Riftline's own READMEs and app, built into this page. Search it, or open a line.</p>
+    <div class="fx rv">
+      <div class="fx-bar">
+        <label class="fx-s"><span class="vh">Search the features</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="fx-q" type="search" placeholder="Search: relay, Wi-Fi, key, UPnP..." autocomplete="off"><kbd aria-hidden="true">/</kbd></label>
+        <button class="chip" id="fx-all" type="button" aria-pressed="false">Open every line</button>
+        <p class="fx-n" id="fx-n" aria-live="polite">{{LINE_COUNT}} lines · {{FEATURE_COUNT}} stops</p>
+      </div>
+      <div class="fx-lines" id="fx-lines">
+{{FEATURES}}
+      </div>
+      <p class="fx-none" id="fx-none" hidden>No stop matches that. Try fewer words, or <a href="https://github.com/zaimzamzuri/riftline/issues">ask on GitHub</a>.</p>
+    </div>
+  </div>
+</section>
+
+<section class="s" id="setup" aria-labelledby="setup-h">
+  <span id="install" class="anchor"></span>
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">14</span>
+    <h2 id="setup-h">Two lines, then play.</h2>
+    <p class="lead">You do this once. After that, Riftline is a button.</p>
+    <ol class="go3 rv">
+      <li><h3>Get Riftline on your PC.</h3><p>One file for Windows 10 and 11. Windows asks for permission when it starts: seeing which server your game talks to, and adding the adapter that carries its traffic, both need administrator rights.</p>
+        <a class="btn go" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Riftline.exe</a>
+        <div class="cmd"><code><i>PS&gt;</i>irm https://zaimzamzuri.github.io/riftline/win | iex</code><button class="copy" type="button" data-copy="irm https://zaimzamzuri.github.io/riftline/win | iex">Copy</button></div>
+        <p class="small">The PowerShell line installs it to Program Files with a Start menu entry, after checking the release's <code>SHA256SUMS</code>.</p></li>
+      <li><h3>Start a relay near the game.</h3><p>On any Linux server close to your game's servers (a free one is plenty), run this over SSH. It prints your relay code. No server? A friend's code works the same.</p>
+        <div class="cmd"><code><i>$</i>curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash</code><button class="copy" type="button" data-copy="curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash">Copy</button></div></li>
+      <li><h3>Paste the code. Press the button.</h3><p>In Riftline, choose <b>Add a relay...</b>, paste the code, then <b>Lower my ping</b>. Queue up as usual: the next match takes the fastest path.</p>
+        <p class="small">Windows says “Windows protected your PC”? Riftline isn't code-signed yet: choose <b>More info</b>, then <b>Run anyway</b>.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="s" id="faq" aria-labelledby="faq-h">
+  <div class="wrap">
+    <span class="stn" aria-hidden="true">15</span>
+    <h2 id="faq-h">Fair questions.</h2>
+    <p class="lead">Something else? <a href="https://github.com/zaimzamzuri/riftline/issues">Ask on GitHub</a>.</p>
+    <div class="faq rv">
+<details><summary>Will it lower my ping?</summary><div><p>When your provider's route to the game is the problem, often yes, and Riftline shows the numbers for every path so you can see it. When your normal path is already the shortest, nothing beats it, and Riftline tells you that instead of pretending.</p></div></details>
+<details><summary>Where should the relay be?</summary><div><p>As close to the game's servers as you can get: the same city is best, where a relay usually adds only a millisecond or two. Find the region you play on and pick a server there.</p></div></details>
+<details><summary>Do I need a server?</summary><div><p>No. A friend's PC can be your relay: they choose Share my connection in Riftline and send you the code. Or use a free server, such as Oracle Cloud's Always Free tier, or a Project OWN (Open Web Node) server you already run.</p></div></details>
+<details><summary>Is it really free?</summary><div><p>Yes. Riftline and its relay are open source under the MIT License, with no account, no subscription and no ads. The relay runs on a server you choose, which can be a free one.</p></div></details>
+<details><summary>Could it get my account banned?</summary><div><p>Riftline only changes the network path, the way other ping tools do, and never touches the game, its files or its memory. Each game's rules are its own, though, and no tool can promise what an anti-cheat decides.</p></div></details>
+<details><summary>Does it slow down my other apps?</summary><div><p>No. Only the game servers' address ranges go through Riftline's adapter. Your browser, downloads, voice chat and updates stay on their normal path.</p></div></details>
+<details><summary>Can strangers use my relay?</summary><div><p>Only with your relay code, so give it only to friends. A new key (sudo riftline-relay new-key, or New code on a friend's PC) cuts off everyone who had the old one. Even with the code, the relay carries only game traffic to public addresses on ports from 1024 up, rate-limited.</p></div></details>
+<details><summary>Which games work?</summary><div><p>VALORANT is built in. Other online games that use UDP can be added from Riftline's games list: start the game, get into a match or a lobby, and pick it.</p></div></details>
+<details><summary>What does it know about me?</summary><div><p>Nothing it reports anywhere: there's no account and no telemetry. Your relay logs when sessions open and close, with the player's address and the game server's, and never what's in the packets.</p></div></details>
+<details><summary>Why does it need administrator rights?</summary><div><p>Seeing which server your game talks to, and adding the small network adapter that carries its traffic, both need them.</p></div></details>
+<details><summary>Windows says “Windows protected your PC”.</summary><div><p>Riftline isn't code-signed yet, so SmartScreen doesn't recognise it: choose More info, then Run anyway. The source is public, and every release is built by GitHub Actions with a SHA256SUMS list that the PowerShell installer checks for you.</p></div></details>
+<details><summary>Does it work on a Mac or Linux?</summary><div><p>Riftline itself is for Windows 10 and 11. The relay runs on Linux, and a friend on a Mac or Linux can be your relay with relay.py, which needs only Python 3.</p></div></details>
+<details><summary>Is it finished?</summary><div><p>It's a beta. Every part is tested on every change; a full match across the internet still needs players. If you try it, an issue on GitHub with your game, region and ping before and after helps a lot.</p></div></details>
+    </div>
+  </div>
+</section>
+
+<section class="end" aria-labelledby="end-h">
+  <div class="wrap">
+    <span class="stn last" aria-hidden="true"></span>
+    <p class="end-k">Last stop: your next match.</p>
+    <h2 id="end-h">Lower your ping. <span>Skip the scenic route.</span></h2>
+    <div class="ctas">
+      <a class="btn go" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · v{{VERSION}}</small></span></a>
+      <a class="btn line" href="https://github.com/zaimzamzuri/riftline">Read the source</a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <nav class="own-more" aria-label="More free tools by zaimzamzuri"><b>More free tools by zaimzamzuri</b><div><a href="https://zaimzamzuri.github.io/project-own/">Project OWN<span>A free server control panel (Open Web Node)</span></a><a href="https://zaimzamzuri.github.io/own-devkit/">OWN DevKit<span>A portable dev stack for Windows</span></a><a href="https://zaimzamzuri.github.io/launch-x/">LaunchX<span>A free SaaS starter in plain PHP</span></a><a href="https://zaimzamzuri.github.io/oled-saver/">OLED Saver<span>Burn-in protection for just your OLED</span></a><a href="https://zaimzamzuri.github.io/dns-picker/">DNS Picker<span>The fastest DNS for your Windows PC</span></a><a href="https://zaimzamzuri.github.io/">All projects<span>Everything, in one place</span></a></div></nav>
+    <div class="foot-r">
+      <a class="brand" href="#top"><img src="img/riftline.svg" alt="" width="28" height="28"><span>Riftline</span></a>
+      <div class="fl">
+        <a href="https://github.com/zaimzamzuri/riftline/releases">Releases</a>
+        <a href="https://github.com/zaimzamzuri/riftline/blob/main/CHANGELOG.md">Changelog</a>
+        <a href="https://github.com/zaimzamzuri/riftline/blob/main/relay/README.md">The relay</a>
+        <a href="https://github.com/zaimzamzuri/riftline">Source</a>
+        <a href="https://github.com/zaimzamzuri/riftline/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a>
+      </div>
+    </div>
+    <p class="legal">MIT licensed. Maps made with Natural Earth. VALORANT is a trademark of Riot Games, Inc.; Riftline isn't affiliated with or endorsed by Riot Games. Fonts: Overpass and Overpass Mono, under the SIL Open Font License, served from this site.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+'use strict';
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+/* ------------------------------------------------------------ theme */
+$('#theme').addEventListener('click', () => {
+  const light = document.documentElement.dataset.theme !== 'light';
+  document.documentElement.dataset.theme = light ? 'light' : 'dark';
+  try { localStorage.setItem('riftline-theme', light ? 'light' : 'dark'); } catch (e) {}
+  $('meta[name="theme-color"]').setAttribute('content', light ? '#f1efe8' : '#060a12');
+});
+
+/* ------------------------------------------------------------ copy */
+document.addEventListener('click', e => {
+  const b = e.target.closest('.copy');
+  if (!b) return;
+  const text = b.dataset.copy || (b.previousElementSibling && b.previousElementSibling.textContent) || '';
+  const done = () => { const t = b.textContent; b.textContent = 'Copied'; setTimeout(() => { b.textContent = t === 'Copied' ? 'Copy' : t; }, 1400); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, done);
+  else { const ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (x) {} ta.remove(); done(); }
+});
+
+/* ------------------------------------------------------------ the split-flap */
+const GLYPHS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+function flap(el, text, width, quiet) {
+  text = String(text).toUpperCase();
+  if (width) text = text.length < width ? ' '.repeat(width - text.length) + text : text;
+  let tiles = $$('i', el), label = $('.vh', el);
+  if (tiles.length !== text.length) {
+    el.textContent = '';
+    for (let k = 0; k < text.length; k++) { const i = document.createElement('i'); i.setAttribute('aria-hidden', 'true'); el.appendChild(i); }
+    label = document.createElement('span'); label.className = 'vh'; el.appendChild(label);
+    tiles = $$('i', el); quiet = true;
+  }
+  label.textContent = text.trim();
+  [...text].forEach((ch, k) => {
+    const i = tiles[k], v = ch === ' ' ? ' ' : ch;
+    if (i.dataset.v === v) return;
+    i.dataset.v = v;
+    clearInterval(i._t);
+    if (quiet || reduce) { i.textContent = v; return; }
+    let n = 2 + Math.floor(Math.random() * 3);
+    const step = () => { i.classList.remove('go'); void i.offsetWidth; i.classList.add('go'); i.textContent = n-- > 0 ? GLYPHS[Math.floor(Math.random() * GLYPHS.length)] : v; if (n < 0) clearInterval(i._t); };
+    step(); i._t = setInterval(step, 70);
+  });
+}
+$$('.flap[data-flap]').forEach(el => flap(el, el.dataset.flap, el.dataset.flap.length, true));
+
+/* ------------------------------------------------------------ hero: the route monitor */
+const mon = $('#mon'), monSw = $('#mon-sw');
+let monTouched = false;
+function setMon(on) {
+  mon.classList.toggle('on', on);
+  monSw.setAttribute('aria-pressed', on);
+  const ms = $('#mon-ms');
+  ms.classList.toggle('amber', !on); ms.classList.toggle('cyan', on);
+  flap(ms, on ? '14' : '92', 3);
+  $('#mon-l').textContent = on ? 'Through your relay' : "Your provider's route";
+  $('#mon-via').textContent = on ? 'Singapore relay, same city' : 'via Hong Kong';
+}
+monSw.addEventListener('click', () => { monTouched = true; setMon(!mon.classList.contains('on')); });
+setTimeout(() => { if (!monTouched) setMon(true); }, reduce ? 0 : 2600);
+
+/* ------------------------------------------------------------ 02: tabs */
+const tabs = $$('.who-t');
+function pick(t, focus) {
+  tabs.forEach(x => { const on = x === t; x.setAttribute('aria-selected', on); x.tabIndex = on ? 0 : -1; $('#' + x.getAttribute('aria-controls')).hidden = !on; });
+  if (focus) t.focus();
+}
+tabs.forEach((t, k) => {
+  t.addEventListener('click', () => pick(t));
+  t.addEventListener('keydown', e => {
+    const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key];
+    if (d) { e.preventDefault(); pick(tabs[(k + d + tabs.length) % tabs.length], true); }
+    if (e.key === 'Home') { e.preventDefault(); pick(tabs[0], true); }
+    if (e.key === 'End') { e.preventDefault(); pick(tabs[tabs.length - 1], true); }
+  });
+});
+
+/* ------------------------------------------------------------ 03: the board, with Riftline's path chooser */
+// Riftline's own rules (windows/Riftline.cs, PathStats and Chooser): score = ping + 1.5 x jitter + 8 x loss;
+// relay paths losing 50% or more are left out; the first choice is instant, after that another path must
+// beat the current one by 4 or more, twice in a row.
+const PATHS = [
+  { id: 'direct', name: 'Normal path', via: 'via Hong Kong', relay: false },
+  { id: 'sg', name: 'Singapore relay', via: 'same city as the server', relay: true },
+  { id: 'kl', name: "Friend's PC", via: 'Kuala Lumpur, sharing', relay: true }
+];
+const PRESETS = {
+  detour: { direct: [92, 4, 0], sg: [14, 2, 0], kl: [23, 3, 0] },
+  peak: { direct: [34, 18, 3], sg: [32, 2, 0], kl: [38, 6, 1] },
+  close: { direct: [60, 3, 0], sg: [13, 2, 0], kl: [15, 2, 0] },
+  lossy: { direct: [48, 4, 0], sg: [14, 2, 60], kl: [26, 3, 0] },
+  best: { direct: [12, 2, 0], sg: [15, 2, 0], kl: [24, 3, 0] }
+};
+const B = { round: 0, cur: null, decided: false, chal: null, wins: 0, match: null, sel: 'direct', stats: {} };
+const score = s => s.ping + 1.5 * s.jit + 8 * s.loss;
+const grid = $('#bd-grid');
+grid.innerHTML = '<div class="bd-h" aria-hidden="true"><span>Path</span><span>Ping</span><span>Jitter</span><span>Loss</span><span>Score</span><span>Status</span></div>' +
+  PATHS.map(p => `<label class="bd-row" data-id="${p.id}"><input type="radio" name="bd-path" value="${p.id}"${p.id === 'direct' ? ' checked' : ''}><span class="bd-n"><b>${esc(p.name)}</b><span>${esc(p.via)}</span></span><span data-l="Ping"><span class="flap" data-c="ping"></span></span><span data-l="Jitter"><span class="flap" data-c="jit"></span></span><span data-l="Loss"><span class="flap" data-c="loss"></span></span><span data-l="Score"><span class="flap" data-c="score"></span></span><span data-l="Status"><span class="flap" data-c="st"></span></span></label>`).join('');
+function preset(name) {
+  const p = PRESETS[name];
+  PATHS.forEach(x => { const [ping, jit, loss] = p[x.id]; x.base = { ping, jit, loss }; });
+  Object.assign(B, { cur: null, decided: false, chal: null, wins: 0, match: null });
+  $('#bd-match').setAttribute('aria-pressed', 'false'); $('#bd-match').textContent = 'Start a match';
+  $('#bd-log').innerHTML = '';
+  showSel(); roundGo('Timing with new numbers');
+}
+function showSel() {
+  const p = PATHS.find(x => x.id === B.sel);
+  $('#bd-sel').textContent = p.name;
+  $$('.bd-row', grid).forEach(r => r.classList.toggle('sel', r.dataset.id === B.sel));
+  $('#bd-ping').value = p.base.ping; $('#bd-jit').value = p.base.jit; $('#bd-loss').value = p.base.loss;
+  outs();
+}
+function outs() { $('#bd-ping-o').textContent = $('#bd-ping').value + ' ms'; $('#bd-jit-o').textContent = $('#bd-jit').value + ' ms'; $('#bd-loss-o').textContent = $('#bd-loss').value + '%'; }
+function nameOf(id) { return id ? PATHS.find(p => p.id === id).name : 'the normal path'; }
+function log(t) { const li = document.createElement('li'); li.textContent = 'Round ' + B.round + ' · ' + t; const l = $('#bd-log'); l.prepend(li); while (l.children.length > 12) l.lastChild.remove(); }
+function roundGo(why) {
+  B.round++;
+  flap($('#bd-round'), String(B.round % 100).padStart(2, '0'), 2);
+  // A timing never comes out exactly the same: a little of each path's own jitter shows up.
+  PATHS.forEach(p => {
+    const w = Math.min(p.base.jit, 6) / 2;
+    const ping = Math.max(1, Math.round(p.base.ping + (Math.random() * 2 - 1) * w));
+    p.now = { ping, jit: p.base.jit, loss: p.base.loss };
+  });
+  const options = PATHS.filter(p => !p.relay || p.now.loss < 50);
+  const best = options.slice().sort((a, b) => score(a.now) - score(b.now))[0];
+  const curId = B.cur || 'direct';
+  const now = options.find(p => p.id === curId);
+  PATHS.filter(p => p.relay && p.now.loss >= 50).forEach(p => log(p.name + ' loses ' + p.now.loss + '% of its packets: left out'));
+  if (!B.decided || !now) {
+    B.cur = best.id === 'direct' ? null : best.id; B.decided = true; B.chal = null; B.wins = 0;
+    log((why ? why + '. ' : '') + 'First choice, at once: ' + best.name + ' (score ' + score(best.now).toFixed(1) + ')');
+  } else if (best.id === curId || score(now.now) - score(best.now) < 4) {
+    if (best.id !== curId) log(best.name + ' is ahead by ' + (score(now.now) - score(best.now)).toFixed(1) + ', less than 4: ' + nameOf(B.cur) + ' stays');
+    else log(best.name + ' is still the best (score ' + score(best.now).toFixed(1) + ')');
+    B.chal = null; B.wins = 0;
+  } else {
+    B.wins = best.id === B.chal ? B.wins + 1 : 1; B.chal = best.id;
+    const by = (score(now.now) - score(best.now)).toFixed(1);
+    if (B.wins >= 2) { log(best.name + ' wins again, by ' + by + ': new matches switch to it'); B.cur = best.id === 'direct' ? null : best.id; B.chal = null; B.wins = 0; }
+    else log(best.name + ' beats ' + nameOf(B.cur) + ' by ' + by + ': one win, it needs two in a row');
+  }
+  paint();
+}
+function paint() {
+  PATHS.forEach(p => {
+    const row = $(`.bd-row[data-id="${p.id}"]`, grid), out = p.relay && p.now.loss >= 50;
+    const c = k => $(`[data-c="${k}"]`, row);
+    flap(c('ping'), p.now.ping, 3); flap(c('jit'), p.now.jit, 2); flap(c('loss'), p.now.loss + '%', 4);
+    flap(c('score'), out ? '--' : score(p.now).toFixed(1), 5);
+    const id = p.id === 'direct' ? null : p.id;
+    let st = 'STANDBY';
+    if (out) st = 'LEFT OUT'; else if (B.chal === p.id) st = 'CHALLENGER';
+    if (B.decided && B.cur === id) st = 'BOARDING';
+    if (B.match !== null && B.match === (id || 'direct')) st = 'IN MATCH';
+    const s = c('st'); flap(s, st, 10);
+    s.classList.toggle('cyan', st === 'BOARDING' || st === 'IN MATCH'); s.classList.toggle('amber', st === 'CHALLENGER'); s.classList.toggle('dim', st === 'LEFT OUT' || st === 'STANDBY');
+  });
+  const v = $('#bd-v'), h = $('#bd-vh'), a = $('#bd-va');
+  const direct = PATHS[0].now, cur = B.cur && PATHS.find(p => p.id === B.cur);
+  v.className = 'app-v' + (B.decided ? ' good' : '');
+  if (!B.decided) { h.textContent = 'Timing the paths to the server...'; a.textContent = 'This takes a few seconds.'; }
+  else if (cur) {
+    const saved = direct.ping - cur.now.ping;
+    if (saved >= 3) { h.textContent = 'Faster through ' + cur.name + ': about ' + Math.round(saved) + ' ms less.'; a.textContent = 'Your normal path takes a longer way to this server.'; }
+    else { h.textContent = 'Steadier through ' + cur.name + '.'; a.textContent = 'About the same ping, but fewer lost packets and less jitter.'; }
+  } else { v.className = 'app-v'; h.textContent = 'Your normal path is already the fastest.'; a.textContent = "None of your relays beat it for this server, so rerouting won't help. Don't pay for a ping booster either."; }
+  $('#bd-new').textContent = cur ? 'New matches go through ' + cur.name + '.' : 'New matches use the normal path until a relay proves faster.';
+  $('#bd-new').classList.toggle('hot', !!cur);
+  $('#bd-mt').textContent = B.match === null ? 'No match right now. Start one: it keeps its path.' : 'This match goes through ' + (B.match === 'direct' ? 'the normal path' : nameOf(B.match)) + '.';
+  $('#bd-mt').classList.toggle('hot', B.match !== null);
+}
+grid.addEventListener('change', e => { if (e.target.name === 'bd-path') { B.sel = e.target.value; showSel(); } });
+let bdT;
+['#bd-ping', '#bd-jit', '#bd-loss'].forEach(s => $(s).addEventListener('input', () => {
+  const p = PATHS.find(x => x.id === B.sel);
+  p.base = { ping: +$('#bd-ping').value, jit: +$('#bd-jit').value, loss: +$('#bd-loss').value };
+  outs(); clearTimeout(bdT); bdT = setTimeout(() => roundGo(), 700);
+}));
+$('#bd-next').addEventListener('click', () => roundGo());
+$('#bd-preset').addEventListener('change', e => preset(e.target.value));
+$('#bd-match').addEventListener('click', e => {
+  const on = B.match === null;
+  B.match = on ? (B.cur || 'direct') : null;
+  e.currentTarget.setAttribute('aria-pressed', on); e.currentTarget.textContent = on ? 'End the match' : 'Start a match';
+  log(on ? 'A match starts on ' + nameOf(B.cur) + ', and keeps that path until it ends' : 'The match ended');
+  paint();
+});
+let bdAuto = null, bdSeen = false;
+const autoBtn = $('#bd-auto');
+function setAuto(on) { clearInterval(bdAuto); bdAuto = on ? setInterval(() => { if (bdSeen && !document.hidden) roundGo(); }, 4000) : null; autoBtn.setAttribute('aria-pressed', on); }
+autoBtn.addEventListener('click', () => setAuto(!bdAuto));
+new IntersectionObserver(es => { bdSeen = es[0].isIntersecting; }).observe($('#board'));
+preset('detour');
+if (!reduce) setAuto(true);
+
+/* ------------------------------------------------------------ 04: only the game moves */
+const split = $('#split'), spSw = $('#sp-sw');
+spSw.addEventListener('click', () => {
+  const on = !split.classList.contains('on');
+  split.classList.toggle('on', on); spSw.setAttribute('aria-pressed', on);
+  $('#sp-say').textContent = on ? 'New matches go through Singapore relay.' : 'Off. Your game uses its normal path.';
+  const d = $('.lane.game .ln-d'); d.textContent = on ? d.dataset.on : d.dataset.off;
+});
+
+// Every packet twice: the same 100 packets each time, so the slider only changes what it should.
+const seeded = (() => { let x = 20261203; return () => { x = (x * 1103515245 + 12345) % 2147483648; return x / 2147483648; }; })();
+const RND = Array.from({ length: 100 }, () => [seeded(), seeded()]);
+const strip = $('#tw-strip'); strip.innerHTML = '<i></i>'.repeat(100);
+let twiceOn = false;
+function twice() {
+  const p = +$('#tw-loss').value / 100;
+  $('#tw-loss-o').textContent = $('#tw-loss').value + '%';
+  let hitches = 0;
+  $$('i', strip).forEach((c, k) => {
+    const a = RND[k][0] < p, b = RND[k][1] < p;
+    const lost = twiceOn ? a && b : a, saved = twiceOn && a && !b;
+    c.className = lost ? 'lost' : saved ? 'saved' : '';
+    if (lost) hitches++;
+  });
+  flap($('#tw-hitch'), hitches, 3);
+  flap($('#tw-data'), twiceOn ? '2X' : '1X', 2);
+}
+$('#tw-loss').addEventListener('input', twice);
+$('#tw-sw').addEventListener('click', e => { twiceOn = !twiceOn; e.currentTarget.setAttribute('aria-pressed', twiceOn); twice(); });
+twice();
+
+/* ------------------------------------------------------------ 05: the header */
+const KINDS = [
+  [1, 'OPEN', 'to the relay', "Open a session: flags (bit 0: send every reply twice), the key's length and the key, the game server's address (4 or 16 bytes, after its length) and port."],
+  [2, 'OPENED', 'from the relay', 'The session is open.'],
+  [3, 'REFUSED', 'from the relay', 'Why not, in plain text: a wrong key, a private address, a low port, too many sessions.'],
+  [4, 'DATA', 'both ways', "One of the game's packets. The relay drops copies of a packet it has already passed on (a window of 2,048), so a player can send each one twice on bad connections."],
+  [5, 'PROBE', 'both ways', 'Echoed back as it is, to measure the path.'],
+  [6, 'PING', 'to the relay', 'Ping this address: the same body as OPEN, with the count in place of the flags.'],
+  [7, 'PING_RESULT', 'from the relay', 'The count, then each round trip in tenths of a millisecond (65535 if lost).'],
+  [8, 'CLOSE', 'to the relay', 'Close the session. Quiet sessions close by themselves after a minute.']
+];
+const H = { kind: 4, ses: [], seq: 1 };
+const newSes = () => { H.ses = Array.from({ length: 8 }, () => Math.floor(Math.random() * 256)); H.seq = 1; };
+const hx = n => n.toString(16).toUpperCase().padStart(2, '0');
+$('#hdr-k').innerHTML = KINDS.map(k => `<button class="chip" type="button" data-k="${k[0]}" aria-pressed="${k[0] === 4}">${k[0]} ${k[1]}</button>`).join('');
+let hdrPrev = [];
+function hdr() {
+  const seq = [24, 16, 8, 0].map(s => (H.seq >>> s) & 255);
+  const bytes = [[0x47, 'f-m', 'G'], [0x52, 'f-m', 'R'], [1, 'f-v', 'ver'], [H.kind, 'f-k', 'kind']].concat(H.ses.map(b => [b, 'f-s', ''])).concat(seq.map(b => [b, 'f-q', '']));
+  $('#hdr-bytes').innerHTML = bytes.map((b, k) => `<span class="${b[1]}${hdrPrev.length && hdrPrev[k] !== b[0] ? ' ch' : ''}">${hx(b[0])}<i>${b[2] || '·'}</i></span>`).join('');
+  hdrPrev = bytes.map(b => b[0]);
+  const k = KINDS[H.kind - 1];
+  $('#hdr-d').innerHTML = `<b>${k[0]} ${k[1]}</b>, ${k[2]}. ${esc(k[3])} <span class="mono">Session ${H.ses.map(hx).join('')}, packet ${H.seq}.</span>`;
+  $('#hdr-bytes').setAttribute('aria-label', 'Header bytes: ' + bytes.map(b => hx(b[0])).join(' '));
+}
+$('#hdr-k').addEventListener('click', e => { const b = e.target.closest('[data-k]'); if (!b) return; H.kind = +b.dataset.k; $$('[data-k]', $('#hdr-k')).forEach(x => x.setAttribute('aria-pressed', x === b)); hdr(); });
+$('#hdr-next').addEventListener('click', () => { H.seq = (H.seq + 1) >>> 0; hdr(); });
+$('#hdr-new').addEventListener('click', () => { newSes(); hdr(); });
+newSes(); hdr();
+
+/* ------------------------------------------------------------ 06: check my connection */
+// The same verdicts, in the same order, as Riftline's own check (windows/Riftline.cs, Verdict).
+const hm = { ping: $('#hm-ping'), jit: $('#hm-jit'), loss: $('#hm-loss'), busy: $('#hm-busy'), load: $('#hm-load'), bloat: $('#hm-bloat') };
+function hmOuts() {
+  $('#hm-ping-o').textContent = hm.ping.value + ' ms'; $('#hm-jit-o').textContent = hm.jit.value + ' ms';
+  $('#hm-loss-o').textContent = hm.loss.value + '%'; $('#hm-bloat-o').textContent = '+' + hm.bloat.value + ' ms';
+  hm.bloat.disabled = !hm.load.checked; $('#hm-bloat-r').classList.toggle('off', !hm.load.checked);
+}
+$('#hm-form').addEventListener('input', hmOuts);
+let hmT;
+$('#hm-run').addEventListener('click', () => {
+  const v = $('#hm-v'), h = $('#hm-h'), a = $('#hm-a'), lines = $('#hm-lines');
+  clearTimeout(hmT);
+  v.className = 'app-v busy'; lines.textContent = '';
+  h.textContent = 'Checking'; a.textContent = hm.load.checked ? 'Checking... the busy-line test takes about 15 seconds. (Here, a moment.)' : 'Checking... this takes about 3 seconds. (Here, a moment.)';
+  hmT = setTimeout(() => {
+    const wifi = $('input[name="hm-link"]:checked').value === 'wifi';
+    const ping = +hm.ping.value, jit = +hm.jit.value, loss = +hm.loss.value, busy = hm.busy.value, load = hm.load.checked, bloat = +hm.bloat.value;
+    const app = busy === 'svc' ? 'A Windows service (often Windows Update)' : busy === 'br' ? 'Your browser' : null;
+    const out = ['To your router over ' + (wifi ? 'Wi-Fi' : 'a cable') + ': ' + ping + ' ms, jitter ' + jit + ' ms, ' + loss + '% lost.'];
+    out.push(app ? app + ' is ' + (busy === 'svc' ? 'downloading about 4.2' : 'uploading about 1.6') + ' MB a second.' : 'Nothing else is using much of your connection.');
+    const idle = ping + 12;
+    if (load) out.push('Busy line: ping ' + idle + ' ms when quiet, +' + bloat + ' ms while downloading at 100 Mbit/s, +' + Math.round(bloat / 3) + ' ms while uploading at 20 Mbit/s.');
+    lines.textContent = out.join('\n');
+    const shaky = loss >= 1 || jit >= 10;
+    v.className = 'app-v bad';
+    if (shaky && wifi) { h.textContent = 'Your Wi-Fi is the weak spot.'; a.textContent = 'Lag starts between your PC and your router, so no other path can fix it. Use a cable, or move closer to the router.'; }
+    else if (shaky) { h.textContent = 'The link to your router is unsteady.'; a.textContent = 'Lag starts inside your home, so no other path can fix it. Check the cable and restart the router.'; }
+    else if (app) { h.textContent = app + ' is using your connection.'; a.textContent = 'Pause it while you play. A full connection lags on every path.'; }
+    else if (load && bloat >= 40) { h.textContent = "Your connection lags when it's busy."; a.textContent = 'Ping rose by ' + bloat + ' ms while the line was full. Turn on QoS or SQM in your router, or pause big downloads and uploads while you play.'; }
+    else { v.className = 'app-v good'; h.textContent = 'Home looks fine.'; a.textContent = "No shaky link and nothing hogging the line, so Riftline goes on to the paths to the game: that's where a relay can help."; }
+  }, reduce ? 0 : 1100);
+});
+hmOuts();
+
+/* ------------------------------------------------------------ 07: the relay installer, replayed */
+const term = $('#term');
+let termHost = 'singapore', termRun = 0;
+function termLines(again) {
+  return [
+    ['p', 'ubuntu@' + termHost + ':~$ ', 'b', 'curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash'],
+    ['c', '==> ', '', 'Installing the Riftline relay'],
+    ['', '    ', 'g', '✓ ', '', 'Python 3.12.3'],
+    ['', '    ', 'g', '✓ ', '', 'Relay {{RELAY_VERSION}} (checked against SHA256SUMS)'],
+    ['', '    ', 'g', '✓ ', '', again ? 'Kept the key' : 'Made a key'],
+    ['', '    ', 'g', '✓ ', '', 'Running as a service, as the unprivileged user riftline-relay'],
+    ['', '    ', 'g', '✓ ', '', 'Opened UDP 29870 in iptables (kept after a restart)'],
+    [''], ['b', '  Your relay code:'], [''],
+    ['c', '    rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s'], [''],
+    ['', '  In Riftline on your PC, choose Add relay and paste it. Anyone with the\n  code can use this relay, so give it only to friends.'], [''],
+    ['', "  At a cloud provider, also allow UDP 29870 in its own firewall:\n  Oracle Cloud: the subnet's security list; AWS: the security group;\n  Google Cloud: a VPC firewall rule; Azure: the network security group."], [''],
+    ['', '  Show the code again: sudo riftline-relay code    Remove: sudo riftline-relay uninstall']
+  ];
+}
+const span = (cls, t) => cls ? `<span class="t-${cls}">${esc(t)}</span>` : esc(t);
+function lineHtml(l) { let s = ''; for (let k = 0; k < l.length; k += 2) s += span(l[k], l[k + 1] || ''); return s; }
+function play(again) {
+  const run = ++termRun, ls = termLines(again);
+  $('#term-h').textContent = 'ubuntu@' + termHost;
+  if (reduce) { term.innerHTML = ls.map(lineHtml).join('\n'); return; }
+  term.innerHTML = '';
+  let k = 0, typed = 0;
+  const cmd = ls[0][3];
+  const tick = () => {
+    if (run !== termRun) return;
+    if (k === 0) {
+      typed = Math.min(cmd.length, typed + 3);
+      term.innerHTML = lineHtml(['p', ls[0][1], 'b', cmd.slice(0, typed)]) + '<span class="t-c">▌</span>';
+      if (typed < cmd.length) return setTimeout(tick, 18);
+      term.innerHTML = lineHtml(ls[0]); k = 1; return setTimeout(tick, 420);
+    }
+    term.innerHTML += '\n' + lineHtml(ls[k]);
+    k++;
+    if (k < ls.length) setTimeout(tick, k < 8 ? 360 : 90);
+  };
+  tick();
+}
+$('#term-run').addEventListener('click', () => play(false));
+$('#term-again').addEventListener('click', () => play(true));
+$$('.wpin').forEach(b => b.addEventListener('click', () => {
+  $$('.wpin').forEach(x => { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+  termHost = b.dataset.host; play(false);
+}));
+new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { play(false); o.disconnect(); } }, { threshold: .3 }).observe(term);
+
+/* ------------------------------------------------------------ 07: relay codes, read the way Riftline reads them */
+const BAD = ['rift1:203.0.113.7:29870:short', 'rift1:203.0.113.7:99999:Xq3vR0b_7tNw2kLd', 'gr1:relay.example.net:29870:Xq3vR0b_7tNw2kLd', 'https://203.0.113.7:29870'];
+let badI = 0;
+function readCode() {
+  const raw = $('#code-in').value.trim(), out = $('#code-out');
+  const m = /^(rift1|gr1):([A-Za-z0-9.\-]+):(\d{1,5}):([A-Za-z0-9_\-]{8,64})$/.exec(raw);
+  if (!m) { out.innerHTML = '<p class="co-m bad">That doesn\'t look like a relay code. It starts with rift1: and the relay\'s setup prints it at the end.</p>'; return; }
+  const port = parseInt(m[3], 10);
+  const parts = `<div class="co-p"><span style="--fc:var(--muted)"><small>Kind</small>${esc(m[1])}</span><span style="--fc:var(--route)"><small>Host</small>${esc(m[2])}</span><span style="--fc:var(--detour)"><small>UDP port</small>${esc(m[3])}</span><span style="--fc:#8b97ff"><small>Key</small>${esc(m[4])}</span></div>`;
+  if (port < 1 || port > 65535) { out.innerHTML = parts + '<p class="co-m bad">The port in that code isn\'t valid.</p>'; return; }
+  out.innerHTML = parts + `<p class="co-m">Riftline adds it as “My relay”: ${esc(m[2])}, UDP port ${port}, with a ${m[4].length}-character key${m[1] === 'gr1' ? '. A code from when it was called Game Route: still fine' : ''}.</p>`;
+}
+$('#code-in').addEventListener('input', readCode);
+$('#code-bad').addEventListener('click', () => { $('#code-in').value = BAD[badI++ % BAD.length]; readCode(); });
+readCode();
+
+/* ------------------------------------------------------------ 08: share my connection */
+const SH = { on: false, friends: 0 };
+const keyChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
+const newKey = () => Array.from({ length: 22 }, () => keyChars[Math.floor(Math.random() * keyChars.length)]).join('');
+let shKey = newKey(), shT;
+function shUsers() { $('#sh-users').textContent = SH.friends === 0 ? 'No one is using it yet.' : SH.friends + (SH.friends === 1 ? ' friend' : ' friends') + ' playing through you (' + SH.friends + (SH.friends === 1 ? ' game' : ' games') + '), 0 MB so far.'; }
+function shCode() { $('#sh-code-t').textContent = 'rift1:198.51.100.24:' + $('#sh-port').value.trim() + ':' + shKey; }
+$('#sh-go').addEventListener('click', () => {
+  const go = $('#sh-go'), st = $('#sh-status'), err = $('#sh-err');
+  clearTimeout(shT); err.textContent = '';
+  if (SH.on) { SH.on = false; SH.friends = 0; go.textContent = 'Start sharing'; st.textContent = 'Not sharing.'; $('#sh-code').hidden = true; return; }
+  const portS = $('#sh-port').value.trim(), port = /^\d{1,5}$/.test(portS) ? +portS : 0;
+  if (port < 1024 || port > 65535) { err.textContent = "Pick a port from 1024 to 65535 (29870 is Riftline's usual one)."; return; }
+  st.textContent = 'Starting, and asking the router to open the port...'; go.disabled = true;
+  shT = setTimeout(() => {
+    const r = $('input[name="sh-r"]:checked').value;
+    const hand = '. Open it by hand: in your router\'s settings (Port Forwarding or Virtual Server), forward UDP ' + port + ' to 192.168.1.23.';
+    const L = ['<span class="v">✓</span> Listening on UDP ' + port + '.', '<span class="v">✓</span> Windows Firewall lets friends in (for Riftline only).'];
+    if (r === 'ok' || r === 'cgnat') L.push('<span class="v">✓</span> Your router forwards UDP ' + port + ' to this PC (UPnP).');
+    if (r === 'off') L.push('<span class="x">✗</span> No router answered: UPnP may be turned off in the router\'s settings' + hand);
+    if (r === 'nofwd') L.push('<span class="x">✗</span> The router answered, but doesn\'t offer port forwarding over UPnP' + hand);
+    if (r === 'refuse') L.push('<span class="x">✗</span> The router refused to forward the port' + hand);
+    L.push('Your public address: 198.51.100.24.');
+    if (r === 'cgnat') L.push('<span class="w">⚠ Your internet provider shares one public address between many homes (carrier-grade NAT, 100.64.12.7 on the router), so friends can\'t reach this PC directly. Ask the provider for a public IP address, or let your friend share instead.</span>');
+    st.innerHTML = L.join('\n');
+    SH.on = true; go.disabled = false; go.textContent = 'Stop sharing';
+    shCode(); shUsers(); $('#sh-code').hidden = false;
+  }, reduce ? 0 : 1100);
+});
+$('#sh-new').addEventListener('click', () => { shKey = newKey(); SH.friends = 0; shCode(); shUsers(); });
+$('#sh-join').addEventListener('click', () => { if (SH.friends < 4) SH.friends++; shUsers(); });
+$('#sh-copy').addEventListener('click', e => { e.currentTarget.dataset.copy = $('#sh-code-t').textContent; });
+$('#sh-port').addEventListener('input', () => { if (SH.on) shCode(); });
+
+/* ------------------------------------------------------------ 09: try to misuse the relay */
+// relay/relay.py, open(): the key, then an existing session's server and paths (and nothing more for it),
+// then the port, a public address, and room for one more session.
+$('#ab-go').addEventListener('click', () => {
+  const v = n => $(`input[name="ab-${n}"]:checked`).value;
+  const key = v('key'), ses = v('ses'), to = v('to'), port = +v('port'), n = v('n');
+  const st = {}, order = ['key', 'ses', 'port', 'pub', 'cap'];
+  let res = null;
+  const fail = (c, text, why) => { st[c] = 'ck-fail'; res = [text, why]; };
+  if (key === 'bad') fail('key', 'wrong key', 'Without the key the relay sends this refusal and nothing else. A new key cuts off every old code at once.');
+  else {
+    st.key = 'ck-pass';
+    if (ses === 'srv') fail('ses', 'a session has one game server', "A session stays tied to the server it was opened for, so it can't be turned into a tunnel to somewhere else.");
+    else if (ses === 'path') fail('ses', 'a session has at most two paths', "Two paths are for a backup internet connection. A third address can't join someone's session.");
+    else {
+      st.ses = 'ck-pass';
+      if (port < 1024) fail('port', 'ports below 1024 are not relayed', 'Games, not websites, mail or DNS: nothing below port 1024 goes through.');
+      else {
+        st.port = 'ck-pass';
+        if (to !== 'game') fail('pub', 'not a public address', "Nothing inside the server's own network, nor the server itself, can be reached through the relay.");
+        else { st.pub = 'ck-pass'; if (n === 'full') fail('cap', 'too many sessions', '64 sessions at most, and 8 from one player\'s address, so no one can take it all.'); else st.cap = 'ck-pass'; }
+      }
+    }
+  }
+  $$('#ab-chk li').forEach(li => { li.className = st[li.dataset.c] || 'ck-skip'; });
+  if (ses !== 'new' && key !== 'bad') $$('#ab-chk li').forEach(li => { if (['port', 'pub', 'cap'].includes(li.dataset.c)) li.className = 'ck-skip'; });
+  const kind = $('#ab-kind');
+  if (res) { flap(kind, 'REFUSED', 8); kind.classList.add('amber'); kind.classList.remove('cyan'); $('#ab-msg').textContent = '3 REFUSED: “' + res[0] + '”'; $('#ab-why').textContent = res[1]; }
+  else { flap(kind, 'OPENED', 8); kind.classList.add('cyan'); kind.classList.remove('amber'); $('#ab-msg').textContent = '2 OPENED: the session is open.'; $('#ab-why').textContent = "The relay logs that a session opened, with the player's address and the game server's. Never what's in the packets."; }
+});
+
+/* ------------------------------------------------------------ 13: the feature index */
+const q = $('#fx-q'), lines = $$('.tl'), items = $$('.tl-s li');
+items.forEach(li => { li._h = li.innerHTML; li._t = li.textContent.toLowerCase(); });
+lines.forEach(d => { d._t = $('summary', d).textContent.toLowerCase(); });
+const total = items.length;
+function mark(html, words) {
+  // Mark the words in text only, never inside a tag.
+  return html.replace(/(<[^>]+>)|([^<]+)/g, (m, tag, text) => tag || words.reduce((t, w) => t.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '\u0001$1\u0002'), text)).replace(/\u0001/g, '<mark>').replace(/\u0002/g, '</mark>');
+}
+function search() {
+  const words = q.value.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  let n = 0, ln = 0;
+  lines.forEach(d => {
+    const lineHit = words.length && words.every(w => d._t.includes(w));
+    let hits = 0;
+    $$('.tl-s li', d).forEach(li => {
+      const hit = !words.length || lineHit || words.every(w => li._t.includes(w));
+      li.hidden = !hit; li.innerHTML = words.length && hit ? mark(li._h, words) : li._h;
+      if (hit) hits++;
+    });
+    d.hidden = !hits; if (hits) ln++;
+    n += hits;
+    if (words.length) d.open = hits > 0;
+  });
+  $('#fx-none').hidden = n > 0;
+  $('#fx-n').textContent = words.length ? n + (n === 1 ? ' stop' : ' stops') + ' on ' + ln + (ln === 1 ? ' line' : ' lines') : lines.length + ' lines · ' + total + ' stops';
+}
+q.addEventListener('input', search);
+$('#fx-all').addEventListener('click', e => { const open = e.currentTarget.getAttribute('aria-pressed') !== 'true'; lines.forEach(d => { d.open = open; }); e.currentTarget.setAttribute('aria-pressed', open); e.currentTarget.textContent = open ? 'Close every line' : 'Open every line'; });
+document.addEventListener('keydown', e => {
+  if (e.key === '/' && !e.ctrlKey && !e.metaKey && !e.altKey && !/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName) && !document.activeElement.isContentEditable) {
+    e.preventDefault(); q.focus({ preventScroll: true }); q.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+  }
+});
+
+/* ------------------------------------------------------------ the line fills as you travel */
+const stops = $$('.s, .end');
+let raf = 0;
+function travel() {
+  raf = 0;
+  const mid = innerHeight * .55;
+  stops.forEach(s => {
+    const w = s.firstElementChild.classList.contains('wrap') ? s.firstElementChild : $('.wrap', s);
+    const r = w.getBoundingClientRect(), f = Math.max(0, Math.min(r.height, mid - r.top));
+    w.style.setProperty('--f', f + 'px');
+    const stn = $('.stn', w);
+    s.classList.toggle('past', !!stn && f >= stn.offsetTop + stn.offsetHeight / 2);
+  });
+}
+addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(travel); }, { passive: true });
+addEventListener('resize', travel);
+travel();
+
+/* ------------------------------------------------------------ reveal */
+if ('IntersectionObserver' in window && !reduce) {
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+  $$('.rv').forEach(el => io.observe(el));
+} else $$('.rv').forEach(el => el.classList.add('in'));
+})();
+</script>
+</body>
+</html>

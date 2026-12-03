@@ -19,7 +19,7 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="site/img/readme-dark.webp">
-  <img src="site/img/readme-light.webp" alt="Riftline's website: Lower your ping, FREE. Its route monitor shows a player in Kuala Lumpur whose ISP sends VALORANT traffic for Singapore via Hong Kong, and the short cyan route through a relay in Singapore instead.">
+  <img src="site/img/readme-light.webp" alt="Riftline's website: Lower your ping. Skip the scenic route. Its route monitor shows a player in Kuala Lumpur whose provider sends VALORANT traffic for Singapore via Hong Kong, and the short cyan route through a relay in Singapore instead.">
 </picture>
 
 ## Your ISP takes the scenic route

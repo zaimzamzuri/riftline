@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<title>Riftline social card</title>
+<!-- The 1200x630 image shown when the site is shared (img/social.png), taken from
+     this page at that size. The numbers are the home page's labelled example. -->
+<style>
+@font-face { font-family: "Overpass"; src: url("fonts/overpass-var.woff2") format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Overpass Mono"; src: url("fonts/overpass-mono-var.woff2") format("woff2"); font-weight: 300 700; }
+html, body, p { margin: 0; }
+body { position: relative; width: 1200px; height: 630px; overflow: hidden; background: #060a12; color: #e9eef7; font-family: "Overpass", system-ui, sans-serif; }
+body::before { content: ""; position: absolute; right: -160px; top: -200px; width: 900px; height: 900px; background: radial-gradient(closest-side, rgba(47, 216, 234, .16), transparent 70%); }
+.brand { position: absolute; left: 64px; top: 54px; display: flex; align-items: center; gap: 14px; font-weight: 900; font-size: 30px; }
+.brand img { width: 44px; height: 44px; }
+h1 { position: absolute; left: 60px; top: 132px; margin: 0; font-weight: 900; font-size: 104px; line-height: .9; letter-spacing: -.045em; }
+.sub { position: absolute; left: 64px; top: 340px; font-weight: 700; font-size: 44px; letter-spacing: -.02em; color: #c4cede; }
+.sub b { position: relative; color: #e9eef7; }
+.sub svg { position: absolute; left: 0; bottom: -18px; width: 100%; height: 26px; overflow: visible; }
+.board { position: absolute; left: 64px; top: 452px; display: flex; gap: 34px; }
+.rd { display: grid; gap: 8px; }
+.rd span { font: 600 14px "Overpass Mono", monospace; letter-spacing: .14em; text-transform: uppercase; color: #91a0b8; }
+.rd b { display: flex; align-items: baseline; gap: 10px; font: 700 18px "Overpass Mono", monospace; color: #91a0b8; }
+.flap { display: inline-flex; gap: 3px; }
+.flap i { position: relative; display: inline-grid; place-items: center; width: 40px; height: 58px; border-radius: 6px; background: #131c2e; font: 700 44px/1 "Overpass Mono", monospace; font-style: normal; box-shadow: 0 2px 0 #04070d; }
+.flap i::after { content: ""; position: absolute; left: 0; right: 0; top: 50%; height: 1.5px; background: #04070d; }
+.amber i { color: #ffc260; }
+.cyan i { color: #7cf0fb; }
+.foot { position: absolute; left: 64px; bottom: 34px; font: 600 15px "Overpass Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #91a0b8; }
+.map { position: absolute; left: 640px; top: 30px; width: 550px; height: 570px; }
+.dots { position: absolute; inset: 0; background: #26365a; -webkit-mask: url("img/map-sea.svg") center / 100% 100% no-repeat; mask: url("img/map-sea.svg") center / 100% 100% no-repeat; }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.pin { position: absolute; transform: translate(-50%, -50%); }
+.pin i { display: block; width: 18px; height: 18px; border-radius: 50%; background: #e9eef7; box-shadow: 0 0 0 7px rgba(233, 238, 247, .16); }
+.pin.hk i { width: 16px; height: 16px; background: #f6a623; box-shadow: 0 0 0 7px rgba(246, 166, 35, .2); }
+.pin.sg i { background: #2fd8ea; box-shadow: 0 0 0 8px rgba(47, 216, 234, .22), 0 0 0 20px rgba(47, 216, 234, .08); }
+.pin b { position: absolute; white-space: nowrap; font-weight: 800; font-size: 19px; }
+.pin small { display: block; font: 600 12px "Overpass Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #91a0b8; }
+.pin.you b { right: 26px; bottom: 16px; text-align: right; }
+.pin.hk b { left: 24px; top: -10px; }
+.pin.sg b { left: 26px; top: 10px; }
+</style>
+</head>
+<body>
+<div class="brand"><img src="img/riftline.svg" alt="">Riftline</div>
+<h1>Lower your<br>ping.</h1>
+<p class="sub">Skip the <b>scenic route<svg viewBox="0 0 300 26" preserveAspectRatio="none"><path d="M3 20 C 38 20, 46 2, 92 2 S 150 24, 190 14 S 262 2, 297 20" fill="none" stroke="#f6a623" stroke-width="3" stroke-dasharray="6 7" stroke-linecap="round" vector-effect="non-scaling-stroke"/><path d="M3 20 H297" fill="none" stroke="#2fd8ea" stroke-width="5" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg></b>.</p>
+<div class="board">
+  <div class="rd"><span>Your provider</span><b><span class="flap amber"><i>9</i><i>2</i></span>ms</b></div>
+  <div class="rd"><span>Through your relay</span><b><span class="flap cyan"><i>1</i><i>4</i></span>ms</b></div>
+</div>
+<p class="foot">Free · open source · Windows 10 and 11 · an example</p>
+<div class="map">
+  <div class="dots"></div>
+  <svg viewBox="0 0 550 570">
+    <path d="M111.8 437.2 Q132 190 357 53.6 Q356 300 153.7 473" fill="none" stroke="#f6a623" stroke-width="4" stroke-linecap="round" stroke-dasharray="1 10" opacity=".55"/>
+    <path d="M111.8 437.2 Q146 438 153.7 473" fill="none" stroke="#2fd8ea" stroke-width="7" stroke-linecap="round" style="filter: drop-shadow(0 0 8px #2fd8ea)"/>
+  </svg>
+  <span class="pin you" style="left:20.33%;top:76.7%"><i></i><b>Kuala Lumpur<small>You</small></b></span>
+  <span class="pin hk" style="left:64.91%;top:9.4%"><i></i><b>Hong Kong<small>The detour</small></b></span>
+  <span class="pin sg" style="left:27.95%;top:82.98%"><i></i><b>Singapore<small>Game server · your relay</small></b></span>
+</div>
+</body>
+</html>
