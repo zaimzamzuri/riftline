@@ -1,8 +1,9 @@
-<p align="center"><img src="site/img/riftline.svg" width="88" height="88" alt=""></p>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.svg">
+  <img src=".github/readme/hero-light.svg" width="830" alt="Riftline. Lower your ping. Skip the scenic route. Price: free. Account: none. A departure board of the paths to a VALORANT server, an example: the normal path, via Hong Kong, 92 ms, on standby; the Singapore relay, in the same city as the server, 14 ms, boarding. Riftline says: faster through Singapore relay, about 78 ms less; new matches go through Singapore relay. Above the board, a transit line from Kuala Lumpur (you) to Singapore (the game server and your relay): the provider's amber detour through Hong Kong, and the short cyan route straight across.">
+</picture>
 
-<h1 align="center">Lower your ping. Free.</h1>
-
-<p align="center"><b>Riftline</b> finds a faster route to your game's server, and puts only your game on it,<br>through a relay you run. No account, no subscription, no telemetry.</p>
+<p align="center"><b>Riftline</b> times every route to your game's server, live,<br>and puts only your game on the fastest one, through a relay you run.<br>Free for Windows 10 and 11, with VALORANT built in. No account, no subscription, no telemetry.</p>
 
 <p align="center">
   <a href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><b>Download Riftline.exe</b></a> ·
@@ -17,16 +18,12 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-f6a623" alt="MIT licence"></a>
 </p>
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="site/img/readme-dark.webp">
-  <img src="site/img/readme-light.webp" alt="Riftline's website: Lower your ping. Skip the scenic route. Its route monitor shows a player in Kuala Lumpur whose provider sends VALORANT traffic for Singapore via Hong Kong, and the short cyan route through a relay in Singapore instead.">
-</picture>
-
-## Your ISP takes the scenic route
-
-Your ping depends on the path your internet provider picks, and it isn't always short: it can cross a congested exchange, take a detour through another country, or hand over to a busy network at peak hours. Paid "game boosters" fix that by sending your game through their servers. **Riftline does the same through a server you run**, often a free one, and only for the game.
-
 ## Two lines, then play
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/steps-dark.svg">
+  <img src=".github/readme/steps-light.svg" width="830" alt="Two lines, then play. Station 1, on your PC: download Riftline.exe and run it; one file, nothing to unzip. Station 2, a relay near the game: one line on any Linux server, a free one is plenty; it prints a relay code. The end of the line, play: Add relay, paste the code; each new match takes the fastest route.">
+</picture>
 
 **1. On your Windows PC**: download [**Riftline.exe**](https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe) and run it. One file, nothing to unzip. Or install it with a Start menu entry, in PowerShell:
 
@@ -44,9 +41,18 @@ curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash
 
 No server? [A friend's PC can be your relay](#on-a-friends-pc), straight from Riftline.
 
+## Your provider takes the scenic route
+
+Your ping depends on the path your internet provider picks, and it isn't always short: it can cross a congested exchange, take a detour through another country, or hand over to a busy network at peak hours. Paid "game boosters" fix that by sending your game through their servers. **Riftline does the same through a server you run**, often a free one, and only for the game.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/detours-dark.svg">
+  <img src=".github/readme/detours-light.svg" width="830" alt="Four paths from your PC to a game server, each with a packet racing along it. A congested exchange: your packets queue where networks meet. A detour abroad: a server next door, reached through another country. A busy network at peak hours: fine at noon, spiky at nine. Through your relay: the short way, for the game only, and its packet arrives first.">
+</picture>
+
 ## What you get
 
-| | |
+| In the app | |
 |---|---|
 | **Every route, timed live** | Your normal path and one through each of your relays, every few seconds. A new match takes the fastest; a match in progress keeps its path. |
 | **Only the game moves** | The game servers' address ranges go through a small network adapter (Wintun, from WireGuard). Your browser, downloads and everything else stay where they were. |
@@ -56,7 +62,18 @@ No server? [A friend's PC can be your relay](#on-a-friends-pc), straight from Ri
 | **Every packet twice** | Optional, for bad Wi-Fi or a lossy line: a lost packet no longer becomes a stutter. |
 | **Games** | VALORANT is built in (Riot Direct's address ranges, from RIPEstat). Add other UDP games from the games list. |
 
+## Small enough to forget it's there
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stats-dark.svg">
+  <img src=".github/readme/stats-light.svg" width="830" alt="Split-flap numbers. 1 file on your PC: Riftline.exe, with its network driver inside. 1 Python file on the server: standard library only, Python 3.7 or newer. 14 MB of memory, about, for a relay; its service caps it at 128 MB. 1 to 2 ms added, usually, by a relay in the same city as the game's data center. 0 other apps rerouted: only the game's address ranges go through. 0 SDKs to build it: the C# compiler that ships with Windows does it.">
+</picture>
+
+One file on your PC and one Python file on the server, with nothing in the middle but machines you chose. A relay uses about 14 MB of memory (its service caps it at 128 MB), and in the same city as the game's data center it usually adds a millisecond or two.
+
 ## Riftline next to a paid booster
+
+A subscription booster sends your game through its servers; Riftline sends it through yours. Here is the honest difference, including the part where they win.
 
 | | Riftline | A typical subscription booster |
 |---|---|---|
@@ -71,11 +88,18 @@ No server? [A friend's PC can be your relay](#on-a-friends-pc), straight from Ri
 
 A relay is a small program (about 14 MB of memory) on a Linux server. **Where** it is matters more than how big: put it near the game's servers, or on the far side of the congestion your provider's path runs into. A relay in the same city as the game's data center usually adds only a millisecond or two.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/relay-terminal-dark.svg">
+  <img src=".github/readme/relay-terminal-light.svg" width="830" alt="An example run of the relay's one-line installer on a server called singapore. The command: curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash. It prints: Installing the Riftline relay; Python 3.12.3; Relay 1.0.0 (checked against SHA256SUMS); Made a key; Running as a service, as the unprivileged user riftline-relay; Opened UDP 29870 in iptables (kept after a restart). Then: Your relay code: rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s.">
+</picture>
+
 **A free server.** Oracle Cloud's Always Free tier has small servers in many regions (Singapore, Tokyo, Mumbai, Frankfurt, Ashburn, São Paulo and more):
 
 1. Create an Always Free instance (Ubuntu) in the region nearest your game's servers.
 2. In its subnet's **security list**, add an ingress rule: source `0.0.0.0/0`, **UDP**, port **29870**. (Every cloud has a firewall like this: a security group on AWS, a VPC firewall rule on Google Cloud, a network security group on Azure.)
 3. SSH in and run the one line above. `sudo riftline-relay code` shows the code again later.
+
+<p>What the installer locks down, the five commands that look after a relay, its options and its protocol: <a href="relay/README.md">the relay's own README</a>.</p>
 
 ### On a friend's PC
 
@@ -83,18 +107,14 @@ A friend closer to the game's servers (or on a better line) can be your relay, f
 
 On Mac or Linux, a friend can run [relay.py](relay/README.md) instead (Python 3, nothing to install). On a [Project OWN (Open Web Node)](https://github.com/zaimzamzuri/project-own) server, it's **Riftline relay** on the Apps page.
 
-<details>
-<summary><b>Is it safe?</b></summary>
+## Five stations from your PC to the server
 
-<br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset=".github/readme/stations-dark.svg">
+  <img src=".github/readme/stations-light.svg" width="830" alt="Five stations from your PC to the server. 1, Detect: Windows' own network log shows which server your game talks to. 2, Route: only the game's address ranges go into Riftline's adapter. 3, Time: each path to that server, timed every few seconds. 4, Choose: a new match takes the fastest path and keeps it. 5, Carry: through a relay, a 16-byte header, over UDP.">
+</picture>
 
-- **Your PC:** Riftline changes only the route of the game servers' address ranges, and only while it's on. It never reads or changes the game. Turning it off, or closing it, puts every route back.
-- **Your server:** the relay carries packets only for apps that send its key, only to public addresses on ports from 1024 up, one game server per session, rate-limited, so it can't be used as an open proxy or to reach anything inside your network. It runs as its own user with no privileges. [What it will and won't carry](relay/README.md#what-it-will-and-wont-carry).
-- **Your relay code:** anyone with it can use your relay, so give it only to friends. `sudo riftline-relay new-key` cuts everyone off (on a friend's PC, **New code**).
-- **A friend who shares:** the relay inside Riftline keeps the same rules, and nothing on their home network is reachable through it.
-- **Your account:** Riftline works on the network path alone, as other ping tools do. Each game's rules are its own, though, and no tool can promise what an anti-cheat decides.
-
-</details>
+No hooks into the game and no magic: a log Windows already keeps, a network driver from the WireGuard project, and a 16-byte header anyone can read.
 
 <details>
 <summary><b>How it works</b></summary>
@@ -116,6 +136,27 @@ On Mac or Linux, a friend can run [relay.py](relay/README.md) instead (Python 3,
 4. A new connection takes the fastest path and keeps it while it lasts. Through a relay, each packet gets a 16-byte header and goes to the relay over UDP; the relay sends it on from its own address, and replies come back the same way.
 
 The relay is [one Python file](relay/relay.py); the Windows app is [one C# file](windows/Riftline.cs), built with the compiler that ships with Windows.
+
+</details>
+
+## See it work on the website
+
+<a href="https://zaimzamzuri.github.io/riftline/"><picture><source media="(prefers-color-scheme: dark)" srcset="site/img/readme-dark.webp"><img src="site/img/readme-light.webp" width="830" alt="Riftline's website: Lower your ping. Skip the scenic route. Its route monitor shows a player in Kuala Lumpur whose provider sends VALORANT traffic for Singapore via Hong Kong, and the short cyan route through a relay in Singapore instead."></picture></a>
+
+The [website](https://zaimzamzuri.github.io/riftline/) runs Riftline's own path chooser on a departure board, rule for rule: change the numbers and watch what it picks. It also has working demos of **Check my connection**, of sharing through different kinds of router, and of the relay's rules: try to misuse one and see its real refusals.
+
+## Safety, builds and tests
+
+<details>
+<summary><b>Is it safe?</b></summary>
+
+<br>
+
+- **Your PC:** Riftline changes only the route of the game servers' address ranges, and only while it's on. It never reads or changes the game. Turning it off, or closing it, puts every route back.
+- **Your server:** the relay carries packets only for apps that send its key, only to public addresses on ports from 1024 up, one game server per session, rate-limited, so it can't be used as an open proxy or to reach anything inside your network. It runs as its own user with no privileges. [What it will and won't carry](relay/README.md#what-it-will-and-wont-carry).
+- **Your relay code:** anyone with it can use your relay, so give it only to friends. `sudo riftline-relay new-key` cuts everyone off (on a friend's PC, **New code**).
+- **A friend who shares:** the relay inside Riftline keeps the same rules, and nothing on their home network is reachable through it.
+- **Your account:** Riftline works on the network path alone, as other ping tools do. Each game's rules are its own, though, and no tool can promise what an anti-cheat decides.
 
 </details>
 

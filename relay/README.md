@@ -1,6 +1,10 @@
+<p><a href="../README.md"><img src="../site/img/riftline.svg" width="48" height="48" alt="Riftline"></a></p>
+
 # The Riftline relay
 
 [`relay.py`](relay.py) is the server side of Riftline: one small program in standard-library Python 3.7 or newer, with nothing else to install. It carries a game's UDP packets from Riftline on a player's PC to one game server and the replies back, so the game takes the relay's path instead of the internet provider's.
+
+<p><a href="#running-it">Running it</a> · <a href="#the-relay-code">The relay code</a> · <a href="#what-it-will-and-wont-carry">What it will and won't carry</a> · <a href="#the-protocol">The protocol</a> · <a href="#tests">Tests</a> · <a href="../README.md">Riftline</a> · <a href="https://zaimzamzuri.github.io/riftline/">Website</a></p>
 
 ## Running it
 
@@ -9,6 +13,11 @@ The easy way is the one-line installer, on any Linux server with systemd (Debian
 ```sh
 curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash
 ```
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../.github/readme/relay-terminal-dark.svg">
+  <img src="../.github/readme/relay-terminal-light.svg" width="830" alt="An example run of the one-line installer on a server called singapore. The command: curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash. It prints: Installing the Riftline relay; Python 3.12.3; Relay 1.0.0 (checked against SHA256SUMS); Made a key; Running as a service, as the unprivileged user riftline-relay; Opened UDP 29870 in iptables (kept after a restart). Then: Your relay code: rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s.">
+</picture>
 
 It installs Python 3 if it's missing, downloads `relay.py` from the latest release and checks it against the release's `SHA256SUMS`, makes a key that only root and the relay can read, runs the relay as the `riftline-relay` service under its own user with no privileges (no capabilities, no new privileges, a read-only system, 128 MB of memory at most), opens UDP 29870 in ufw, firewalld or the server image's iptables rules (as on Oracle Cloud), and prints the relay code. Run it again to update; the key stays.
 
@@ -52,6 +61,11 @@ The relay is built so that it can't be used as an open proxy:
 ## The protocol
 
 Every packet starts with a 16-byte header: `GR` (from Riftline's working name, Game Route), the protocol version (1), the kind of packet, a 64-bit session number and a 32-bit sequence number, all big-endian.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../.github/readme/relay-header-dark.svg">
+  <img src="../.github/readme/relay-header-light.svg" width="830" alt="The 16-byte header, byte by byte, all big-endian: bytes 0 and 1 are GR (47 52), byte 2 the version (01), byte 3 the kind of packet (04, DATA, both ways), bytes 4 to 11 the 64-bit session number and bytes 12 to 15 the 32-bit sequence number. The kind byte flips through the eight kinds below.">
+</picture>
 
 | Kind | Direction | What it is |
 |---|---|---|
