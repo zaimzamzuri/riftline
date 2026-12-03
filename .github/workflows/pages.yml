@@ -1,8 +1,8 @@
 name: Website
 
 # Publishes site/ to GitHub Pages, with the two one-line installers:
-#   /relay  install/relay.sh    curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash
-#   /win    install/windows.ps1 irm https://zaimzamzuri.github.io/riftline/win | iex
+#   /relay  install/relay.sh    curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash
+#   /win    install/windows.ps1 irm https://zaimzamzuri.my/riftline/win | iex
 
 on:
   push:

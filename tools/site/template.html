@@ -6,21 +6,21 @@
 <!-- Built by tools/site/build.py from tools/site/template.html: edit those, not this file. -->
 <title>Riftline: lower your ping for free, a game booster you own</title>
 <meta name="description" content="Lower ping, less lag: Riftline times every route to your game's server and sends only your game through the fastest, using a relay you run. Free and open source, for Windows.">
-<link rel="canonical" href="https://zaimzamzuri.github.io/riftline/">
+<link rel="canonical" href="https://zaimzamzuri.my/riftline/">
 <meta name="theme-color" content="#060a12">
 <meta property="og:type" content="website">
-<meta property="og:url" content="https://zaimzamzuri.github.io/riftline/">
+<meta property="og:url" content="https://zaimzamzuri.my/riftline/">
 <meta property="og:site_name" content="Riftline">
 <meta property="og:title" content="Riftline: lower your ping. Skip the scenic route.">
 <meta property="og:description" content="Every route to your game's server, timed live. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
-<meta property="og:image" content="https://zaimzamzuri.github.io/riftline/img/social.png">
+<meta property="og:image" content="https://zaimzamzuri.my/riftline/img/social.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="Riftline: lower your ping. A route monitor on a dot map, the provider's amber detour against the short cyan route through your relay.">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Riftline: lower your ping. Skip the scenic route.">
 <meta name="twitter:description" content="Every route to your game's server, timed live. Your game on the fastest, through a relay you run. Free and open source, for Windows.">
-<meta name="twitter:image" content="https://zaimzamzuri.github.io/riftline/img/social.png">
+<meta name="twitter:image" content="https://zaimzamzuri.my/riftline/img/social.png">
 <link rel="icon" href="img/riftline.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/overpass-var.woff2" as="font" type="font/woff2" crossorigin>
 <script type="application/ld+json">
@@ -29,7 +29,7 @@
   "@type": "SoftwareApplication",
   "name": "Riftline",
   "description": "Lowers ping in online games such as VALORANT by timing every route to the game server and sending only the game through the fastest, using a relay you run. Free and open source, for Windows.",
-  "url": "https://zaimzamzuri.github.io/riftline/",
+  "url": "https://zaimzamzuri.my/riftline/",
   "downloadUrl": "https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe",
   "softwareVersion": "{{VERSION}}",
   "applicationCategory": "UtilitiesApplication",
@@ -39,7 +39,7 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
   "license": "https://opensource.org/licenses/MIT",
   "codeRepository": "https://github.com/zaimzamzuri/riftline",
-  "image": "https://zaimzamzuri.github.io/riftline/img/social.png",
+  "image": "https://zaimzamzuri.my/riftline/img/social.png",
   "author": { "@type": "Person", "name": "zaimzamzuri", "url": "https://github.com/zaimzamzuri" }
 }
 </script>
@@ -724,7 +724,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
         <a class="btn go" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span>Download for Windows<small>Riftline.exe · one file · v{{VERSION}}</small></span></a>
         <a class="btn line" href="#get-a-free-relay">Get a free relay</a>
       </div>
-      <div class="cmd hero-cmd"><code><i>PS&gt;</i>irm https://zaimzamzuri.github.io/riftline/win | iex</code><button class="copy" type="button" data-copy="irm https://zaimzamzuri.github.io/riftline/win | iex">Copy</button></div>
+      <div class="cmd hero-cmd"><code><i>PS&gt;</i>irm https://zaimzamzuri.my/riftline/win | iex</code><button class="copy" type="button" data-copy="irm https://zaimzamzuri.my/riftline/win | iex">Copy</button></div>
       <p class="fine">Or install it with a Start menu entry: paste that into PowerShell. Windows 10 and 11. MIT licensed, no telemetry.</p>
     </div>
 
@@ -973,7 +973,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
           <li>opens UDP 29870 in ufw, firewalld or the image's iptables rules, as on Oracle Cloud,</li>
           <li>and prints your relay code. Run it again to update: the key stays, so your code keeps working.</li>
         </ul>
-        <div class="cmd"><code><i>$</i>curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash</code><button class="copy" type="button" data-copy="curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash">Copy</button></div>
+        <div class="cmd"><code><i>$</i>curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash</code><button class="copy" type="button" data-copy="curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash">Copy</button></div>
       </div>
     </div>
 
@@ -994,7 +994,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
       <div class="way"><h3><span class="wn">B</span>A friend's PC</h3>
         <p>No server at all: a friend nearer the game, or on a better line, shares their connection from Riftline in two clicks. <a href="#on-a-friends-pc">How sharing works</a>. Friends on a Mac or Linux can run <a href="https://github.com/zaimzamzuri/riftline/blob/main/relay/README.md">relay.py</a> instead: Python 3, nothing to install.</p></div>
       <div class="way"><h3><span class="wn">C</span>Your own server</h3>
-        <p>Running <a href="https://zaimzamzuri.github.io/project-own/">Project OWN (Open Web Node)</a>? Install <b>Riftline relay</b> from its Apps page: it runs in Docker, opens the panel's firewall and shows the code there.</p></div>
+        <p>Running <a href="https://zaimzamzuri.my/project-own/">Project OWN (Open Web Node)</a>? Install <b>Riftline relay</b> from its Apps page: it runs in Docker, opens the panel's firewall and shows the code there.</p></div>
     </div>
 
     <div class="code rv" id="code">
@@ -1195,10 +1195,10 @@ powershell -File install\package.ps1</code></pre>
     <ol class="go3 rv">
       <li><h3>Get Riftline on your PC.</h3><p>One file for Windows 10 and 11. Windows asks for permission when it starts: seeing which server your game talks to, and adding the adapter that carries its traffic, both need administrator rights.</p>
         <a class="btn go" href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>Riftline.exe</a>
-        <div class="cmd"><code><i>PS&gt;</i>irm https://zaimzamzuri.github.io/riftline/win | iex</code><button class="copy" type="button" data-copy="irm https://zaimzamzuri.github.io/riftline/win | iex">Copy</button></div>
+        <div class="cmd"><code><i>PS&gt;</i>irm https://zaimzamzuri.my/riftline/win | iex</code><button class="copy" type="button" data-copy="irm https://zaimzamzuri.my/riftline/win | iex">Copy</button></div>
         <p class="small">The PowerShell line installs it to Program Files with a Start menu entry, after checking the release's <code>SHA256SUMS</code>.</p></li>
       <li><h3>Start a relay near the game.</h3><p>On any Linux server close to your game's servers (a free one is plenty), run this over SSH. It prints your relay code. No server? A friend's code works the same.</p>
-        <div class="cmd"><code><i>$</i>curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash</code><button class="copy" type="button" data-copy="curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash">Copy</button></div></li>
+        <div class="cmd"><code><i>$</i>curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash</code><button class="copy" type="button" data-copy="curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash">Copy</button></div></li>
       <li><h3>Paste the code. Press the button.</h3><p>In Riftline, choose <b>Add a relay...</b>, paste the code, then <b>Lower my ping</b>. Queue up as usual: the next match takes the fastest path.</p>
         <p class="small">Windows says “Windows protected your PC”? Riftline isn't code-signed yet: choose <b>More info</b>, then <b>Run anyway</b>.</p></li>
     </ol>
@@ -1243,7 +1243,7 @@ powershell -File install\package.ps1</code></pre>
 
 <footer class="foot">
   <div class="wrap">
-    <nav class="own-more" aria-label="More free tools by zaimzamzuri"><b>More free tools by zaimzamzuri</b><div><a href="https://zaimzamzuri.github.io/project-own/">Project OWN<span>A free server control panel (Open Web Node)</span></a><a href="https://zaimzamzuri.github.io/own-devkit/">OWN DevKit<span>A portable dev stack for Windows</span></a><a href="https://zaimzamzuri.github.io/launch-x/">LaunchX<span>A free SaaS starter in plain PHP</span></a><a href="https://zaimzamzuri.github.io/oled-saver/">OLED Saver<span>Burn-in protection for just your OLED</span></a><a href="https://zaimzamzuri.github.io/dns-picker/">DNS Picker<span>The fastest DNS for your Windows PC</span></a><a href="https://zaimzamzuri.github.io/">All projects<span>Everything, in one place</span></a></div></nav>
+    <nav class="own-more" aria-label="More free tools by zaimzamzuri"><b>More free tools by zaimzamzuri</b><div><a href="https://zaimzamzuri.my/project-own/">Project OWN<span>A free server control panel (Open Web Node)</span></a><a href="https://zaimzamzuri.my/own-devkit/">OWN DevKit<span>A portable dev stack for Windows</span></a><a href="https://zaimzamzuri.my/launch-x/">LaunchX<span>A free SaaS starter in plain PHP</span></a><a href="https://zaimzamzuri.my/oled-saver/">OLED Saver<span>Burn-in protection for just your OLED</span></a><a href="https://zaimzamzuri.my/dns-picker/">DNS Picker<span>The fastest DNS for your Windows PC</span></a><a href="https://zaimzamzuri.my/">All projects<span>Everything, in one place</span></a></div></nav>
     <div class="foot-r">
       <a class="brand" href="#top"><img src="img/riftline.svg" alt="" width="28" height="28"><span>Riftline</span></a>
       <div class="fl">
@@ -1562,7 +1562,7 @@ const term = $('#term');
 let termHost = 'singapore', termRun = 0;
 function termLines(again) {
   return [
-    ['p', 'ubuntu@' + termHost + ':~$ ', 'b', 'curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash'],
+    ['p', 'ubuntu@' + termHost + ':~$ ', 'b', 'curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash'],
     ['c', '==> ', '', 'Installing the Riftline relay'],
     ['', '    ', 'g', '✓ ', '', 'Python 3.12.3'],
     ['', '    ', 'g', '✓ ', '', 'Relay {{RELAY_VERSION}} (checked against SHA256SUMS)'],

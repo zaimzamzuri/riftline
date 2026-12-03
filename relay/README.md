@@ -4,19 +4,19 @@
 
 [`relay.py`](relay.py) is the server side of Riftline: one small program in standard-library Python 3.7 or newer, with nothing else to install. It carries a game's UDP packets from Riftline on a player's PC to one game server and the replies back, so the game takes the relay's path instead of the internet provider's.
 
-<p><a href="#running-it">Running it</a> · <a href="#the-relay-code">The relay code</a> · <a href="#what-it-will-and-wont-carry">What it will and won't carry</a> · <a href="#the-protocol">The protocol</a> · <a href="#tests">Tests</a> · <a href="../README.md">Riftline</a> · <a href="https://zaimzamzuri.github.io/riftline/">Website</a></p>
+<p><a href="#running-it">Running it</a> · <a href="#the-relay-code">The relay code</a> · <a href="#what-it-will-and-wont-carry">What it will and won't carry</a> · <a href="#the-protocol">The protocol</a> · <a href="#tests">Tests</a> · <a href="../README.md">Riftline</a> · <a href="https://zaimzamzuri.my/riftline/">Website</a></p>
 
 ## Running it
 
 The easy way is the one-line installer, on any Linux server with systemd (Debian, Ubuntu, Fedora, Rocky and others):
 
 ```sh
-curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash
+curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash
 ```
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../.github/readme/relay-terminal-dark.svg">
-  <img src="../.github/readme/relay-terminal-light.svg" width="830" alt="An example run of the one-line installer on a server called singapore. The command: curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash. It prints: Installing the Riftline relay; Python 3.12.3; Relay 1.0.0 (checked against SHA256SUMS); Made a key; Running as a service, as the unprivileged user riftline-relay; Opened UDP 29870 in iptables (kept after a restart). Then: Your relay code: rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s.">
+  <img src="../.github/readme/relay-terminal-light.svg" width="830" alt="An example run of the one-line installer on a server called singapore. The command: curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash. It prints: Installing the Riftline relay; Python 3.12.3; Relay 1.0.0 (checked against SHA256SUMS); Made a key; Running as a service, as the unprivileged user riftline-relay; Opened UDP 29870 in iptables (kept after a restart). Then: Your relay code: rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s.">
 </picture>
 
 It installs Python 3 if it's missing, downloads `relay.py` from the latest release and checks it against the release's `SHA256SUMS`, makes a key that only root and the relay can read, runs the relay as the `riftline-relay` service under its own user with no privileges (no capabilities, no new privileges, a read-only system, 128 MB of memory at most), opens UDP 29870 in ufw, firewalld or the server image's iptables rules (as on Oracle Cloud), and prints the relay code. Run it again to update; the key stays.
@@ -29,7 +29,7 @@ It installs Python 3 if it's missing, downloads `relay.py` from the latest relea
 | `sudo riftline-relay new-key` | Makes a new key: codes given out before stop working |
 | `sudo riftline-relay uninstall` | Removes the relay, its key, its user and its firewall rule |
 
-Options for the one line go after `bash -s --`, such as `curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash -s -- --port 30000`.
+Options for the one line go after `bash -s --`, such as `curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash -s -- --port 30000`.
 
 On [Project OWN (Open Web Node)](https://github.com/zaimzamzuri/project-own), install **Riftline relay** from the Apps page instead: it runs in Docker, opens the panel's firewall and shows the code there.
 

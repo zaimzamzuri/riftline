@@ -7,7 +7,7 @@
 
 <p align="center">
   <a href="https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe"><b>Download Riftline.exe</b></a> ·
-  <a href="https://zaimzamzuri.github.io/riftline/">Website</a> ·
+  <a href="https://zaimzamzuri.my/riftline/">Website</a> ·
   <a href="#get-a-free-relay">Get a free relay</a> ·
   <a href="CHANGELOG.md">What's new</a>
 </p>
@@ -28,13 +28,13 @@
 **1. On your Windows PC**: download [**Riftline.exe**](https://github.com/zaimzamzuri/riftline/releases/latest/download/Riftline.exe) and run it. One file, nothing to unzip. Or install it with a Start menu entry, in PowerShell:
 
 ```powershell
-irm https://zaimzamzuri.github.io/riftline/win | iex
+irm https://zaimzamzuri.my/riftline/win | iex
 ```
 
 **2. A relay near the game's servers**: on any Linux server (a free one is plenty), in one line. It prints a relay code.
 
 ```sh
-curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash
+curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash
 ```
 
 **3. Play**: in Riftline, **Add relay**, paste the code. Riftline times every route every few seconds and puts each new match on the fastest one.
@@ -90,7 +90,7 @@ A relay is a small program (about 14 MB of memory) on a Linux server. **Where** 
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset=".github/readme/relay-terminal-dark.svg">
-  <img src=".github/readme/relay-terminal-light.svg" width="830" alt="An example run of the relay's one-line installer on a server called singapore. The command: curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash. It prints: Installing the Riftline relay; Python 3.12.3; Relay 1.0.0 (checked against SHA256SUMS); Made a key; Running as a service, as the unprivileged user riftline-relay; Opened UDP 29870 in iptables (kept after a restart). Then: Your relay code: rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s.">
+  <img src=".github/readme/relay-terminal-light.svg" width="830" alt="An example run of the relay's one-line installer on a server called singapore. The command: curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash. It prints: Installing the Riftline relay; Python 3.12.3; Relay 1.0.0 (checked against SHA256SUMS); Made a key; Running as a service, as the unprivileged user riftline-relay; Opened UDP 29870 in iptables (kept after a restart). Then: Your relay code: rift1:203.0.113.7:29870:Xq3vR0b_7tNw2kLdA9pYfE1s.">
 </picture>
 
 **A free server.** Oracle Cloud's Always Free tier has small servers in many regions (Singapore, Tokyo, Mumbai, Frankfurt, Ashburn, São Paulo and more):
@@ -141,9 +141,9 @@ The relay is [one Python file](relay/relay.py); the Windows app is [one C# file]
 
 ## See it work on the website
 
-<a href="https://zaimzamzuri.github.io/riftline/"><picture><source media="(prefers-color-scheme: dark)" srcset="site/img/readme-dark.webp"><img src="site/img/readme-light.webp" width="830" alt="Riftline's website: Lower your ping. Skip the scenic route. Its route monitor shows a player in Kuala Lumpur whose provider sends VALORANT traffic for Singapore via Hong Kong, and the short cyan route through a relay in Singapore instead."></picture></a>
+<a href="https://zaimzamzuri.my/riftline/"><picture><source media="(prefers-color-scheme: dark)" srcset="site/img/readme-dark.webp"><img src="site/img/readme-light.webp" width="830" alt="Riftline's website: Lower your ping. Skip the scenic route. Its route monitor shows a player in Kuala Lumpur whose provider sends VALORANT traffic for Singapore via Hong Kong, and the short cyan route through a relay in Singapore instead."></picture></a>
 
-The [website](https://zaimzamzuri.github.io/riftline/) runs Riftline's own path chooser on a departure board, rule for rule: change the numbers and watch what it picks. It also has working demos of **Check my connection**, of sharing through different kinds of router, and of the relay's rules: try to misuse one and see its real refusals.
+The [website](https://zaimzamzuri.my/riftline/) runs Riftline's own path chooser on a departure board, rule for rule: change the numbers and watch what it picks. It also has working demos of **Check my connection**, of sharing through different kinds of router, and of the relay's rules: try to misuse one and see its real refusals.
 
 ## Safety, builds and tests
 

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Riftline relay: one line on a Linux server, and it prints the relay code.
 #
-#   curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash
+#   curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash
 #
 # Run it again to update (the key stays). Options go after "bash -s --":
 #   --port N      listen on UDP port N (default 29870)
@@ -44,7 +44,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 
-[ "$(id -u)" = 0 ] || die "run it as root: curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash"
+[ "$(id -u)" = 0 ] || die "run it as root: curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash"
 [ "$(uname -s)" = Linux ] || die "this installer is for Linux servers"
 command -v systemctl >/dev/null && [ -d /run/systemd/system ] || die "this installer needs systemd (run relay.py by hand otherwise; see the README)"
 case $PORT in ''|*[!0-9]*) die "--port takes a number" ;; esac
@@ -226,9 +226,9 @@ case ${1:-code} in
     echo "rift1:${ip:-YOUR-SERVER-IP}:$port:$(cat /etc/riftline/relay.key)" ;;
   status) systemctl status riftline-relay --no-pager ;;
   logs) journalctl -u riftline-relay -n 50 --no-pager ;;
-  update) curl -fsSL https://zaimzamzuri.github.io/riftline/relay | bash ;;
-  new-key) curl -fsSL https://zaimzamzuri.github.io/riftline/relay | bash -s -- --new-key ;;
-  uninstall) curl -fsSL https://zaimzamzuri.github.io/riftline/relay | bash -s -- --uninstall ;;
+  update) curl -fsSL https://zaimzamzuri.my/riftline/relay | bash ;;
+  new-key) curl -fsSL https://zaimzamzuri.my/riftline/relay | bash -s -- --new-key ;;
+  uninstall) curl -fsSL https://zaimzamzuri.my/riftline/relay | bash -s -- --uninstall ;;
   *) echo "usage: riftline-relay code | status | logs | update | new-key | uninstall" >&2; exit 2 ;;
 esac
 EOF

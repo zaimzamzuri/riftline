@@ -1,6 +1,6 @@
 # Riftline for Windows, in one line (in PowerShell):
 #
-#   irm https://zaimzamzuri.github.io/riftline/win | iex
+#   irm https://zaimzamzuri.my/riftline/win | iex
 #
 # Installs the latest Riftline to Program Files (Windows asks for permission
 # once: Riftline reroutes games, which needs administrator rights, so it lives
@@ -19,7 +19,7 @@ param(
   $ErrorActionPreference = 'Stop'
   $ProgressPreference = 'SilentlyContinue' # Windows PowerShell 5.1 downloads slowly while drawing a progress bar
   [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-  $Url = 'https://zaimzamzuri.github.io/riftline/win'
+  $Url = 'https://zaimzamzuri.my/riftline/win'
   $Repo = 'zaimzamzuri/riftline'
   $Dir = Join-Path $env:ProgramFiles 'Riftline'
   $Shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Riftline.lnk'
@@ -145,7 +145,7 @@ if (-not `$env:RIFTLINE_QUIET) { [void][Windows.Forms.MessageBox]::Show('Riftlin
     Write-Host ''
     Write-Host '  Next: add a relay (a server near your game''s servers). In Riftline, click'
     Write-Host '  "How to get a free relay", or on a Linux server run:'
-    Write-Host '    curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash'
+    Write-Host '    curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash'
   } catch {
     Write-Host "Riftline: $($_.Exception.Message)" -ForegroundColor Red
     if ($Relaunched) { Read-Host 'Press Enter to close this window' | Out-Null }

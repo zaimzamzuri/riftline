@@ -47,7 +47,7 @@ jobs:
       - name: The one-line relay installer, from the website
         run: |
           set -e
-          out=$(curl -fsSL https://zaimzamzuri.github.io/riftline/relay | sudo bash)
+          out=$(curl -fsSL https://zaimzamzuri.my/riftline/relay | sudo bash)
           echo "$out" | grep -v 'rift1:'
           echo "$out" | grep -Eq 'rift1:[0-9.]+:29870:[A-Za-z0-9_-]{24}'
           systemctl is-active riftline-relay
@@ -62,7 +62,7 @@ jobs:
         run: |
           $ErrorActionPreference = 'Stop'
           $env:RIFTLINE_NO_LAUNCH = '1'
-          irm https://zaimzamzuri.github.io/riftline/win | iex
+          irm https://zaimzamzuri.my/riftline/win | iex
           $exe = Join-Path $env:ProgramFiles 'Riftline\Riftline.exe'
           if (-not (Test-Path $exe)) { throw 'not installed' }
           "Installed: Riftline $((Get-Item $exe).VersionInfo.ProductVersion) (release $env:GITHUB_REF_NAME)"
