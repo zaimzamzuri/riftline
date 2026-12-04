@@ -37,7 +37,7 @@
   "operatingSystem": "Windows 10, Windows 11",
   "isAccessibleForFree": true,
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-  "license": "https://opensource.org/licenses/MIT",
+  "license": "https://www.gnu.org/licenses/agpl-3.0.html",
   "codeRepository": "https://github.com/zaimzamzuri/riftline",
   "image": "https://zaimzamzuri.my/riftline/img/social.png",
   "author": { "@type": "Person", "name": "zaimzamzuri", "url": "https://github.com/zaimzamzuri" }
@@ -725,7 +725,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
         <a class="btn line" href="#get-a-free-relay">Get a free relay</a>
       </div>
       <div class="cmd hero-cmd"><code><i>PS&gt;</i>irm https://zaimzamzuri.my/riftline/win | iex</code><button class="copy" type="button" data-copy="irm https://zaimzamzuri.my/riftline/win | iex">Copy</button></div>
-      <p class="fine">Or install it with a Start menu entry: paste that into PowerShell. Windows 10 and 11. MIT licensed, no telemetry.</p>
+      <p class="fine">Or install it with a Start menu entry: paste that into PowerShell. Windows 10 and 11. AGPL-3.0, no telemetry.</p>
     </div>
 
     <figure class="mon" id="mon" aria-labelledby="mon-cap">
@@ -767,7 +767,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
     <div class="nots rv">
       <p><b>Not a VPN for everything.</b> Only your game servers' routes change. Your browser, downloads and calls stay where they were, and none of it leaves through your relay.</p>
       <p><b>Not a game mod.</b> It reads Windows' own network log to find the server. Nothing hooks into the game, its files or its memory.</p>
-      <p><b>Not a subscription.</b> The relay is yours: a free cloud server, a friend's PC or your own machine. The code is MIT, every line public.</p>
+      <p><b>Not a subscription.</b> The relay is yours: a free cloud server, a friend's PC or your own machine. The code is AGPL-3.0, every line public, and it stays that way.</p>
       <p><b>Not a fake boost.</b> When your normal path is already the best, Riftline says so and stays out of the way.</p>
     </div>
   </div>
@@ -1114,7 +1114,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
           <tr><th scope="row">Price</th><td class="me"><b>Free</b></td><td>Monthly subscription</td></tr>
           <tr><th scope="row">Whose servers</th><td class="me"><b>Yours</b>, often a free one</td><td>Theirs</td></tr>
           <tr><th scope="row">Account</th><td class="me"><b>None</b></td><td>Required</td></tr>
-          <tr><th scope="row">Source code</th><td class="me"><b>Open, MIT</b></td><td>Closed</td></tr>
+          <tr><th scope="row">Source code</th><td class="me"><b>Open, AGPL-3.0</b></td><td>Closed</td></tr>
           <tr><th scope="row">Locations</th><td class="me">Wherever you run a relay</td><td><b>Many, ready-made</b></td></tr>
           <tr><th scope="row">Setup</th><td class="me">Two lines, once</td><td>Sign in and go</td></tr>
         </tbody>
@@ -1214,7 +1214,7 @@ powershell -File install\package.ps1</code></pre>
 <details><summary>Will it lower my ping?</summary><div><p>When your provider's route to the game is the problem, often yes, and Riftline shows the numbers for every path so you can see it. When your normal path is already the shortest, nothing beats it, and Riftline tells you that instead of pretending.</p></div></details>
 <details><summary>Where should the relay be?</summary><div><p>As close to the game's servers as you can get: the same city is best, where a relay usually adds only a millisecond or two. Find the region you play on and pick a server there.</p></div></details>
 <details><summary>Do I need a server?</summary><div><p>No. A friend's PC can be your relay: they choose Share my connection in Riftline and send you the code. Or use a free server, such as Oracle Cloud's Always Free tier, or a Project OWN (Open Web Node) server you already run.</p></div></details>
-<details><summary>Is it really free?</summary><div><p>Yes. Riftline and its relay are open source under the MIT License, with no account, no subscription and no ads. The relay runs on a server you choose, which can be a free one.</p></div></details>
+<details><summary>Is it really free?</summary><div><p>Yes. Riftline and its relay are open source under the GNU AGPL-3.0, with no account, no subscription and no ads. The relay runs on a server you choose, which can be a free one.</p></div></details>
 <details><summary>Could it get my account banned?</summary><div><p>Riftline only changes the network path, the way other ping tools do, and never touches the game, its files or its memory. Each game's rules are its own, though, and no tool can promise what an anti-cheat decides.</p></div></details>
 <details><summary>Does it slow down my other apps?</summary><div><p>No. Only the game servers' address ranges go through Riftline's adapter. Your browser, downloads, voice chat and updates stay on their normal path.</p></div></details>
 <details><summary>Can strangers use my relay?</summary><div><p>Only with your relay code, so give it only to friends. A new key (sudo riftline-relay new-key, or New code on a friend's PC) cuts off everyone who had the old one. Even with the code, the relay carries only game traffic to public addresses on ports from 1024 up, rate-limited.</p></div></details>
@@ -1254,7 +1254,7 @@ powershell -File install\package.ps1</code></pre>
         <a href="https://github.com/zaimzamzuri/riftline/blob/main/THIRD_PARTY_NOTICES.md">Third-party notices</a>
       </div>
     </div>
-    <p class="legal">MIT licensed. Maps made with Natural Earth. VALORANT is a trademark of Riot Games, Inc.; Riftline isn't affiliated with or endorsed by Riot Games. Fonts: Overpass and Overpass Mono, under the SIL Open Font License, served from this site.</p>
+    <p class="legal">GNU AGPL-3.0. Maps made with Natural Earth. VALORANT is a trademark of Riot Games, Inc.; Riftline isn't affiliated with or endorsed by Riot Games. Fonts: Overpass and Overpass Mono, under the SIL Open Font License, served from this site.</p>
   </div>
 </footer>
 

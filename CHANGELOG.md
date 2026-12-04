@@ -2,6 +2,10 @@
 
 What changed in each release, newest first.
 
+## Unreleased
+
+- **Licence: GNU AGPL-3.0** instead of MIT. Riftline and its relay stay open source: anyone who shares a changed version, or runs one as a service for others, must share its source too. Releases up to 1.2.1 remain under MIT.
+
 ## v1.2.1 (2026-12-01)
 
 - **A new icon**, "Warp": on a night tile, a faint wireframe globe and a tunnel of cyan rings closing in on a bright core, with your route leaving amber (the detour) and diving straight in. It's in the app, the taskbar, Explorer, the website and the browser tab. Under 24 pixels the globe's fine lines are left out so it stays clear.
