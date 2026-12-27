@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/zaimzamzuri/riftline/releases/latest"><img src="https://img.shields.io/github/v/release/zaimzamzuri/riftline?label=release&color=2fd8ea" alt="Latest release"></a>
+  <a href="https://github.com/zaimzamzuri/riftline/releases/latest"><img src="https://raw.githubusercontent.com/zaimzamzuri/zaimzamzuri/badges/riftline.svg" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/Windows-10%20%C2%B7%2011-0a1120" alt="Windows 10 and 11">
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-f6a623" alt="AGPL-3.0 licence"></a>
 </p>
