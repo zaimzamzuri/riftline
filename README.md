@@ -18,6 +18,10 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-AGPL--3.0-f6a623" alt="AGPL-3.0 licence"></a>
 </p>
 
+<!-- why: made by readme-art/usp/readme.py -->
+<p align="center"><a href="https://zaimzamzuri.my/riftline/#only-the-game"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-1-dark.svg"><img src=".github/readme/why-1-light.svg" width="268" alt="Only the game takes the fast road. Your browser and your downloads stay where they were."></picture></a> <a href="https://zaimzamzuri.my/riftline/#on-a-friends-pc"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-2-dark.svg"><img src=".github/readme/why-2-light.svg" width="268" alt="A friend's PC can be your relay. No server? They press Start sharing and send you a code."></picture></a> <a href="https://zaimzamzuri.my/riftline/#check"><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/why-3-dark.svg"><img src=".github/readme/why-3-light.svg" width="268" alt="It checks your home first. Router, Wi-Fi and what else is using the line, in about 3 seconds."></picture></a></p>
+<!-- /why -->
+
 ## Two lines, then play
 
 <picture>
