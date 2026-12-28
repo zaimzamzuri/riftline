@@ -3,7 +3,7 @@
 # CHANGELOG.md (the version), relay/relay.py (the relay's version) and the page's
 # own FAQ (for the FAQPage data).
 # Usage: python tools/site/build.py        (from anywhere; standard library only)
-import html, json, pathlib, re
+import hashlib, html, json, pathlib, re
 
 HERE = pathlib.Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -294,6 +294,9 @@ def main():
     page = page.replace('{{FEATURES}}', ix.html()).replace('{{FEATURE_COUNT}}', str(ix.count()))
     page = page.replace('{{LINE_COUNT}}', str(len(ix.lines))).replace('{{VERSION}}', ver).replace('{{RELAY_VERSION}}', relay_ver)
     page = page.replace('{{FAQ_JSONLD}}', faq_jsonld(page))
+    earth = (HERE / 'earth.js').read_bytes().replace(b'\r\n', b'\n')  # the turning Earth in the first screen
+    (REPO / 'site/earth.js').write_bytes(earth)
+    page = page.replace('{{EARTH}}', './earth.js?' + hashlib.sha256(earth).hexdigest()[:8])
     left = re.findall(r'\{\{[A-Z_]+\}\}', page)
     assert not left, left
     (REPO / 'site/index.html').write_bytes(page.encode('utf-8'))

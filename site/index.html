@@ -288,6 +288,17 @@ p { margin: 0; }
 .mon-map { position: relative; width: min(100%, 440px); aspect-ratio: 550 / 570; margin: 8px auto 4px; }
 .dots { position: absolute; inset: 0; background: var(--dot); -webkit-mask: url("img/map-sea.svg") center / 100% 100% no-repeat; mask: url("img/map-sea.svg") center / 100% 100% no-repeat; }
 .dots.wld { -webkit-mask-image: url("img/map-world.svg"); mask-image: url("img/map-world.svg"); }
+.mon-map canvas, .drag3 { display: none; }
+.js .mon-map:not(.flat) { width: 100%; aspect-ratio: 1; margin: 0; overflow: hidden; }
+.js .mon-map:not(.flat) > .dots, .js .mon-map:not(.flat) > svg { display: none; }
+.js .mon-map:not(.flat) canvas { display: block; position: absolute; inset: 0; width: 100%; height: 100%; }
+.js .mon-map:not(.flat) .pin { transition: opacity .3s; pointer-events: none; }
+.js .mon-map:not(.flat) .pin i { visibility: hidden; }
+.js .mon-map:not(.flat, .live3) .pin { opacity: 0; }
+.live3 .drag3 { display: block; position: absolute; left: 16px; bottom: 16px; margin: 0; padding: 7px 13px 7px 10px; border-radius: 12px 12px 12px 3px; background: var(--ink); color: var(--bg); font-weight: 700; font-size: .84rem; line-height: 1.2; pointer-events: none; transition: opacity .3s; animation: nudge 2.4s ease-in-out infinite; }
+.drag3::before { content: "\2194"; margin-right: 7px; }
+.drag3.gone { opacity: 0; animation: none; }
+@keyframes nudge { 50% { transform: translateX(7px); } }
 .mon-map svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .p-isp { fill: none; stroke: var(--detour); stroke-width: 4; stroke-linecap: round; stroke-dasharray: 1 9; transition: opacity .4s; }
 .p-rift { fill: none; stroke: var(--route); stroke-width: 6; stroke-linecap: round; stroke-dasharray: 2 9; opacity: .45; transition: opacity .4s; }
@@ -841,6 +852,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
       <div class="mon-top"><span class="live">Route monitor</span><span class="mon-g">VALORANT · Singapore</span><span class="ex">An example</span></div>
       <div class="mon-map">
         <div class="dots sea" aria-hidden="true"></div>
+        <canvas id="earth" aria-hidden="true"></canvas>
         <svg viewBox="0 0 550 570" aria-hidden="true">
           <path id="p-isp" class="p-isp" d="M111.8 437.2 Q132 190 357 53.6 Q356 300 153.7 473"/>
           <path id="p-rift" class="p-rift" d="M111.8 437.2 Q146 438 153.7 473"/>
@@ -850,6 +862,7 @@ mark { background: var(--route-soft); color: inherit; border-radius: 3px; box-sh
         <span class="pin you" style="left:20.33%;top:76.7%"><i></i><b>Kuala Lumpur<small>You</small></b></span>
         <span class="pin hk" style="left:64.91%;top:9.4%"><i></i><b>Hong Kong<small>The detour</small></b></span>
         <span class="pin sg" style="left:27.95%;top:82.98%"><i></i><b>Singapore<small>Game server · your relay</small></b></span>
+        <p class="drag3" id="drag3" aria-hidden="true">Turn the Earth</p>
       </div>
       <div class="mon-read">
         <div class="rd now"><span class="rd-l" id="mon-l">Your provider's route</span><b><span class="flap big amber" id="mon-ms" data-flap=" 92">92</span><small>ms</small></b><em id="mon-via">via Hong Kong</em></div>
@@ -1439,7 +1452,9 @@ $$('.flap[data-flap]').forEach(el => flap(el, el.dataset.flap, el.dataset.flap.l
 /* ------------------------------------------------------------ hero: the route monitor */
 const mon = $('#mon'), monSw = $('#mon-sw');
 let monTouched = false;
+let earth = null;
 function setMon(on) {
+  if (earth) earth.set(on);
   mon.classList.toggle('on', on);
   monSw.setAttribute('aria-pressed', on);
   const ms = $('#mon-ms');
@@ -1449,7 +1464,14 @@ function setMon(on) {
   $('#mon-via').textContent = on ? 'Singapore relay, same city' : 'via Hong Kong';
 }
 monSw.addEventListener('click', () => { monTouched = true; setMon(!mon.classList.contains('on')); });
-setTimeout(() => { if (!monTouched) setMon(true); }, reduce ? 0 : 2600);
+const monMap = $('.mon-map'), monAuto = ms => setTimeout(() => { if (!monTouched) setMon(true); }, reduce ? 0 : ms);
+import('./earth.js?8a2b5c38').then(m => {
+  earth = m.globe($('#earth'), { pins: $$('.mon-map .pin') });
+  monMap.classList.add('live3');
+  $('#earth').addEventListener('grab', () => $('#drag3').classList.add('gone'));
+  earth.set(mon.classList.contains('on'));
+  monAuto(5200);
+}).catch(() => { monMap.classList.add('flat'); monAuto(2600); });
 
 /* ------------------------------------------------------------ 02: tabs */
 const tabs = $$('.who-t');
